@@ -422,6 +422,13 @@
     transition:background .15s, color .15s;
   }
   .copy-btn:hover{background:var(--ember); color:var(--pine);}
+  .code-actions{display:flex; align-items:center; gap:8px; flex-shrink:0;}
+  .modal-code-box code.masked{
+    filter:blur(6px);
+    user-select:none;
+    -webkit-user-select:none;
+    transition:filter .2s ease;
+  }
   .copy-btn:disabled{
     opacity:0.4;
     cursor:default;
@@ -442,7 +449,7 @@
 </header>
 
 <div class="announce" id="announce">
-  <span class="announce-text">📢 He cambiado el código de <b>Teslagrad 2</b>. He ocultado los otros juegos, que ya has dado (<b>Beasts of Maravilla Island</b> a Bada y <b>Voltaire: The Vegan Vampire</b> a papi Francy).</span>
+  <span class="announce-text">📢 He mejorado la seguridad de los <b>códigos</b>. He añadido la <b> edad recomendada </b> de los juegos.</span>
   <button class="announce-close" id="announceClose" aria-label="Cerrar aviso">✕</button>
 </div>
 
@@ -450,6 +457,7 @@
   <span class="sort-label">Orden</span>
   <button class="sort-btn active" id="sortDefault">Añadidos</button>
   <button class="sort-btn" id="sortAZ">A → Z</button>
+  <button class="sort-btn" id="sortAge">Edad ↑</button>
 </div>
 
 <div class="filters" id="filters"></div>
@@ -505,9 +513,9 @@
 
     {emoji: "📖", title: "Tengami", platform: "PC & Mac", age: 12, code: "5L2JH-35AR7-P7QV6", genres: ["Puzles","Aventura","Casual"], tags: ["puzles","arte","relajante","exploracion","minimalista","papel","corto","sin combate"], desc: "Un mundo de papel plegado como un libro pop-up japonés, donde doblas y despliegas el escenario para avanzar. Breve, contemplativo y visualmente único.", similar: ["Origament: A Paper Adventure", "The Gardens Between"]},
 
-    {emoji: "🎷", title: "Genesis Noir", platform: "PC", code: "QMDK0-JQVPV-TQB48", genres: ["Aventura narrativa","Puzles","Experiencia artística"], tags: ["narrativo","surrealismo","arte","emocional","musica","romance","abstracto","un jugador"], desc: "Un romance entre No Man y Miss Mass reescrito como el nacimiento del universo, contado con estética jazz noir y puzles abstractos en cada escena.", similar: ["Journey", "Kentucky Route Zero"]},
+    {emoji: "🎷", title: "Genesis Noir", platform: "PC", age: 12, code: "QMDK0-JQVPV-TQB48", genres: ["Aventura narrativa","Puzles","Experiencia artística"], tags: ["narrativo","surrealismo","arte","emocional","musica","romance","abstracto","un jugador"], desc: "Un romance entre No Man y Miss Mass reescrito como el nacimiento del universo, contado con estética jazz noir y puzles abstractos en cada escena.", similar: ["Journey", "Kentucky Route Zero"]},
 
-    {emoji: "🍁", title: "Seasons after Fall", platform: "PC", code: "MPZCT-BT3EB-88PTK", genres: ["Puzles","Plataformas","Aventura"], tags: ["puzles","naturaleza","arte","plataformas","exploracion","estaciones","banda sonora orquestal","un jugador"], desc: "Un espíritu del bosque toma forma de zorra y aprende a controlar las cuatro estaciones para resolver puzles y restaurar el equilibrio natural. Pintado a mano, con banda sonora orquestal.", similar: ["Gris", "Ori and the Blind Forest"]},
+    {emoji: "🍁", title: "Seasons after Fall", platform: "PC", age: 7, code: "MPZCT-BT3EB-88PTK", genres: ["Puzles","Plataformas","Aventura"], tags: ["puzles","naturaleza","arte","plataformas","exploracion","estaciones","banda sonora orquestal","un jugador"], desc: "Un espíritu del bosque toma forma de zorra y aprende a controlar las cuatro estaciones para resolver puzles y restaurar el equilibrio natural. Pintado a mano, con banda sonora orquestal.", similar: ["Gris", "Ori and the Blind Forest"]},
 
     //{emoji: "🦉", title: "Röki", platform: "PC & Mac", code: "ZY3YL-43KI2-4HN3N", genres: ["Aventura","Puzles","Fantasía","Exploración"], tags: ["aventura","fantasia","puzles","mitologia","emocional","folclore","un jugador","acogedor"], desc: "Tove se adentra en un bosque nórdico embrujado para salvar a su hermano, ayudando a criaturas del folclore escandinavo con sus propios problemas. Cuento de hadas oscuro y muy tierno a la vez.", similar: ["Bramble: The Mountain King", "The Last Campfire", "Mika and the Witch's Mountain"]}, //Pandperry
 
@@ -515,43 +523,43 @@
 
     //{emoji: "🛰️", title: "Citizen Sleeper", platform: "PC & Mac", code: "LE0L6-BYRN6-3HMKX", genres: ["RPG narrativo","Ciencia ficción"], tags: ["narrativo","ciencia ficcion","dados","emocional","historia","estacion espacial","identidad","un jugador"], desc: "Eres una mente artificial en un cuerpo sintético fabricado para trabajar hasta desgastarse, huido a una estación espacial en decadencia. RPG narrativo basado en dados sobre identidad, explotación y comunidad.", similar: ["Until Then", "Kentucky Route Zero"]}, //Hellkhan
 
-    {emoji: "⏳", title: "Timelie", platform: "PC", code: "A5J3M-Q3GAP-B7C2H", genres: ["Puzles","Sigilo","Aventura"], tags: ["puzles","sigilo","tiempo","minimalista","logica","rebobinar","sin combate","un jugador"], desc: "Una niña y un gato manipulan el tiempo hacia adelante y atrás para esquivar robots vigilantes en puzles de sigilo. Estética minimalista y mecánica de rebobinado muy original.", similar: ["The Witness", "Hue"]},
+    {emoji: "⏳", title: "Timelie", platform: "PC", age: 12, code: "A5J3M-Q3GAP-B7C2H", genres: ["Puzles","Sigilo","Aventura"], tags: ["puzles","sigilo","tiempo","minimalista","logica","rebobinar","sin combate","un jugador"], desc: "Una niña y un gato manipulan el tiempo hacia adelante y atrás para esquivar robots vigilantes en puzles de sigilo. Estética minimalista y mecánica de rebobinado muy original.", similar: ["The Witness", "Hue"]},
 
-    {emoji: "🧙", title: "Ziggurat", platform: "PC", code: "7QGW4-GPCE7-4344X", genres: ["Roguelite","Acción","FPS"], tags: ["accion","roguelite","magia","fantasia","disparos","primera persona","procedural","un jugador"], desc: "Un joven mago se enfrenta a mazmorras generadas proceduralmente lanzando hechizos en primera persona. Roguelite rápido, arcade y directo, con mucha variedad de armas mágicas.", similar: ["Have a Nice Death"]},
+    {emoji: "🧙", title: "Ziggurat", platform: "PC", age: 12, code: "7QGW4-GPCE7-4344X", genres: ["Roguelite","Acción","FPS"], tags: ["accion","roguelite","magia","fantasia","disparos","primera persona","procedural","un jugador"], desc: "Un joven mago se enfrenta a mazmorras generadas proceduralmente lanzando hechizos en primera persona. Roguelite rápido, arcade y directo, con mucha variedad de armas mágicas.", similar: ["Have a Nice Death"]},
 
     //{emoji: "🪖", title: "UnMetal", platform: "PC", code: "BXL60-FHLLP-NDECA", genres: ["Sigilo","Acción","Aventura","Comedia"], tags: ["sigilo","humor","accion","parodia","aventura","isometrico","carcel","un jugador"], desc: "Jesse Fox escapa de una prisión militar secreta contando su propia versión de los hechos, poco fiable y muy exagerada. Parodia descarada de Metal Gear Solid con sigilo isométrico y mucho humor.", similar: ["Have a Nice Death"]}, //Maiquel
 
     //{emoji: "🐙", title: "Silt", platform: "PC", code: "4B9H2-VBGCL-362RC", genres: ["Puzles","Exploración","Aventura"], tags: ["puzles","exploracion","arte","submarino","atmosferico","posesion","criaturas marinas","sin dialogos"], desc: "Buceas por un océano abisal en blanco y negro poseyendo a las criaturas marinas para resolver puzles. Atmósfera opresiva y hermosa a partes iguales, sin diálogos.", similar: ["Abzû", "Limbo"]}, //Hellkhan
 
-    {emoji: "🧟", title: "The Walking Dead", platform: "PC", code: "BJ5JF-5Y29J-LBI50", genres: ["Aventura narrativa","Point & click","Drama"], tags: ["narrativo","decisiones","drama","emocional","zombis","episodico","point and click","apocalipsis"], desc: "Lee protege a Clementine, una niña huérfana, durante el apocalipsis zombi. Aventura episódica de Telltale centrada en decisiones morales difíciles y relaciones humanas, no en la acción.", similar: ["Until Then", "What Remains of Edith Finch"]},
+    {emoji: "🧟", title: "The Walking Dead", platform: "PC", age: 18, code: "BJ5JF-5Y29J-LBI50", genres: ["Aventura narrativa","Point & click","Drama"], tags: ["narrativo","decisiones","drama","emocional","zombis","episodico","point and click","apocalipsis"], desc: "Lee protege a Clementine, una niña huérfana, durante el apocalipsis zombi. Aventura episódica de Telltale centrada en decisiones morales difíciles y relaciones humanas, no en la acción.", similar: ["Until Then", "What Remains of Edith Finch"]},
 
     //{emoji: "🌘", title: "Children of Silentown", platform: "PC", code: "4Y2NL-ZHX2K-QR6NG", genres: ["Aventura","Point & click","Terror suave"], tags: ["terror","puzles","narrativa","cuento oscuro","musica","pueblo","infantil","un jugador"], desc: "Lucy vive en un pueblo rodeado de un bosque donde hablar alto atrae monstruos. Point & click de terror infantil con puzles, minijuegos de canto y un misterio sobre desapariciones.", similar: ["Bramble: The Mountain King", "Little Nightmares"]}, //Maiquel
 
     //{emoji: "🪖", title: "Conscript", platform: "PC", code: "9JRMZ-NN864-IXM06", genres: ["Terror de supervivencia","Acción"], tags: ["terror","supervivencia","belica","gestion","dificultad","primera guerra mundial","trincheras","un jugador"], desc: "Un soldado francés busca a su hermano en las trincheras de la Primera Guerra Mundial. Terror de supervivencia clásico con cámaras fijas, recursos limitados y una ambientación bélica poco habitual en el género.", similar: ["Withering Rooms"]}, //Vk
 
-    {emoji: "🌗", title: "Shady Part of Me", platform: "PC", code: "7YI2G-T9W3P-KKPZB", genres: ["Puzles","Plataformas","Aventura"], tags: ["puzles","emocional","arte","plataformas","luz y sombra","trauma","corto","un jugador"], desc: "Controlas a una niña y a su propia sombra, cada una con su mecánica de movimiento, para resolver puzles de luz y oscuridad. Metáfora visual sobre el trauma y la salud mental.", similar: ["Gris", "Rime"]},
+    {emoji: "🌗", title: "Shady Part of Me", platform: "PC", age: 12, code: "7YI2G-T9W3P-KKPZB", genres: ["Puzles","Plataformas","Aventura"], tags: ["puzles","emocional","arte","plataformas","luz y sombra","trauma","corto","un jugador"], desc: "Controlas a una niña y a su propia sombra, cada una con su mecánica de movimiento, para resolver puzles de luz y oscuridad. Metáfora visual sobre el trauma y la salud mental.", similar: ["Gris", "Rime"]},
 
     //{emoji: "🕯️", title: "White Night", platform: "PC", code: "KX40J-LKIL2-WMW07", genres: ["Terror","Puzles","Aventura"], tags: ["terror","puzles","cine negro","atmosferico","luz","años 30","blanco y negro","un jugador"], desc: "Un hombre se refugia en una mansión encantada en los años 30 y solo puede iluminar el camino con cerillas y farolas. Terror en blanco y negro con estética de cine negro clásico.", similar: ["Withering Rooms", "Little Nightmares"]}, //Bala
 
-    {emoji: "🔮", title: "Morkredd", platform: "PC", code: "IBLK4-NFCDN-2PPGD", genres: ["Puzles","Cooperativo","Aventura"], tags: ["puzles","cooperativo","minimalista","luz y sombra","atmosferico","esfera","dos jugadores","corto"], desc: "Guías una esfera que debe permanecer siempre en la sombra, evitando la luz que la destruye. Jugable en solitario o cooperativo, con una estética minimalista y opresiva.", similar: ["Shady Part of Me", "Hue"]},
+    {emoji: "🔮", title: "Morkredd", platform: "PC", age: 7, code: "IBLK4-NFCDN-2PPGD", genres: ["Puzles","Cooperativo","Aventura"], tags: ["puzles","cooperativo","minimalista","luz y sombra","atmosferico","esfera","dos jugadores","corto"], desc: "Guías una esfera que debe permanecer siempre en la sombra, evitando la luz que la destruye. Jugable en solitario o cooperativo, con una estética minimalista y opresiva.", similar: ["Shady Part of Me", "Hue"]},
 
-    {emoji: "🔵", title: "Blue Fire", platform: "PC", code: "Z00X3-JVJM7-0ZPB0", genres: ["Plataformas","Metroidvania","Acción","Aventura"], tags: ["plataformas","metroidvania","accion","fantasia oscura","dificultad","3d","reto","un jugador"], desc: "Explora las ruinas de un reino maldito con plataformas 3D muy exigentes y combate ágil. Metroidvania con mucho énfasis en el reto de saltos precisos.", similar: ["Hollow Knight", "8Doors: Arum's Afterlife Adventure"]},
+    {emoji: "🔵", title: "Blue Fire", platform: "PC", age: 12, code: "Z00X3-JVJM7-0ZPB0", genres: ["Plataformas","Metroidvania","Acción","Aventura"], tags: ["plataformas","metroidvania","accion","fantasia oscura","dificultad","3d","reto","un jugador"], desc: "Explora las ruinas de un reino maldito con plataformas 3D muy exigentes y combate ágil. Metroidvania con mucho énfasis en el reto de saltos precisos.", similar: ["Hollow Knight", "8Doors: Arum's Afterlife Adventure"]},
 
     //{emoji: "🏚️", title: "Tormented Souls", platform: "PC", code: "98JY8-CXIN6-Y9RD9", genres: ["Terror de supervivencia","Puzles"], tags: ["terror","supervivencia","puzles","camara fija","clasico","hospital","recursos limitados","un jugador"], desc: "Caroline despierta en un hospital abandonado tras investigar la desaparición de unas gemelas. Homenaje directo al survival horror clásico: cámaras fijas, recursos escasos y puzles retorcidos.", similar: ["White Night", "Conscript"]}, //Lichxsam
 
     //{emoji: "🌴", title: "Tunche", platform: "PC", code: "NL73V-KJT3F-J4T4T", genres: ["Roguelite","Beat 'em up","Cooperativo"], tags: ["accion","roguelite","cooperativo","mitologia","combate","amazonia","dibujado a mano","cuatro jugadores"], desc: "Cuatro amigos se adentran en la selva amazónica peruana enfrentando criaturas del folclore local. Beat 'em up roguelite cooperativo dibujado a mano.", similar: ["Have a Nice Death"]}, //Vk
 
-    {emoji: "💊", title: "Revita", platform: "PC", code: "H2PWC-3J4BH-EJ3EP", genres: ["Roguelite","Plataformas","Acción"], tags: ["roguelite","plataformas","dificultad","precision","permadeath","torre infinita","riesgo recompensa","un jugador"], desc: "Escalas una torre infinita sacrificando tu propia vida máxima para conseguir mejoras. Roguelite de plataformas y disparos centrado en el riesgo-recompensa y la precisión.", similar: ["Have a Nice Death", "Ziggurat"]},
+    {emoji: "💊", title: "Revita", platform: "PC", age: 12, code: "H2PWC-3J4BH-EJ3EP", genres: ["Roguelite","Plataformas","Acción"], tags: ["roguelite","plataformas","dificultad","precision","permadeath","torre infinita","riesgo recompensa","un jugador"], desc: "Escalas una torre infinita sacrificando tu propia vida máxima para conseguir mejoras. Roguelite de plataformas y disparos centrado en el riesgo-recompensa y la precisión.", similar: ["Have a Nice Death", "Ziggurat"]},
 
-    {emoji: "🐦‍⬛", title: "Kill the Crows", platform: "PC", code: "2P73G-ADWYR-2ABM9", genres: ["Acción","Plataformas","Aventura"], tags: ["accion","plataformas","fantasia oscura","combate","atmosferico","cazador","lugubre","un jugador"], desc: "Un cazador se abre paso a través de un mundo sombrío plagado de cuervos y criaturas corrompidas. Acción de plataformas 2D con combate exigente y ambientación lúgubre.", similar: ["Blue Fire", "Withering Rooms"]},
+    {emoji: "🐦‍⬛", title: "Kill the Crows", platform: "PC", age: 16, code: "2P73G-ADWYR-2ABM9", genres: ["Acción","Plataformas","Aventura"], tags: ["accion","plataformas","fantasia oscura","combate","atmosferico","cazador","lugubre","un jugador"], desc: "Un cazador se abre paso a través de un mundo sombrío plagado de cuervos y criaturas corrompidas. Acción de plataformas 2D con combate exigente y ambientación lúgubre.", similar: ["Blue Fire", "Withering Rooms"]},
 
-    {emoji: "🏴‍☠️", title: "Return to Monkey Island", platform: "PC", code: "9BFQA-RYJ27-XN8LA", genres: ["Aventura","Point & click","Comedia"], tags: ["comedia","piratas","puzles","narrativa","clasico"], desc: "Guybrush Threepwood vuelve a buscar el secreto de Monkey Island, décadas después del clásico original. Point & click con el humor absurdo de siempre, dirigido por Ron Gilbert, su creador.", similar: ["UnMetal", "Genesis Noir"]},
+    {emoji: "🏴‍☠️", title: "Return to Monkey Island", platform: "PC", age: 12, code: "9BFQA-RYJ27-XN8LA", genres: ["Aventura","Point & click","Comedia"], tags: ["comedia","piratas","puzles","narrativa","clasico"], desc: "Guybrush Threepwood vuelve a buscar el secreto de Monkey Island, décadas después del clásico original. Point & click con el humor absurdo de siempre, dirigido por Ron Gilbert, su creador.", similar: ["UnMetal", "Genesis Noir"]},
 
     //{emoji: "⚡", title: "Teslagrad 2", platform: "PC", code: "XR0GN-L3LEM-WYNZP", genres: ["Puzles","Plataformas","Aventura"], tags: ["puzles","plataformas","magnetismo","mitologia","sin dialogos"], desc: "Usas poderes magnéticos y eléctricos para resolver puzles de plataformas en un mundo nórdico contado sin una sola palabra. Secuela del culto Teslagrad, más grande y variada.", similar: ["Röki", "Bramble: The Mountain King"]}, //Papifrancy
 
     //{ emoji: "🛂", title: "Papers, Please", platform: "PC", code: "7P359-GBAI4-0MTE6", genres: ["Simulación","Puzles","Estrategia"], tags: ["simulacion","distopia","decisiones","narrativa","burocracia"], desc: "Eres un inspector de aduanas en un país ficticio de la guerra fría, decidiendo quién puede cruzar la frontera mientras intentas mantener a tu familia. Dilemas morales constantes bajo presión de tiempo y dinero.", similar: ["Citizen Sleeper"] },
     
-    {emoji: "👨‍👩‍👧‍👦", title: "Children of Morta: Complete Edition", platform: "PC & Mac", code: "WVCBZ-22C3C-YKY6Y", genres: ["Roguelite","Acción","RPG"], tags: ["accion","roguelite","rpg","familia","pixel art"], desc: "La familia Bergson lucha contra una corrupción que amenaza su hogar, alternando entre sus distintos miembros en combates roguelite. Pixel art precioso y una narrativa familiar muy cálida.", similar: ["Have a Nice Death", "Tunche"]},
+    {emoji: "👨‍👩‍👧‍👦", title: "Children of Morta: Complete Edition", platform: "PC & Mac", age: 12, code: "WVCBZ-22C3C-YKY6Y", genres: ["Roguelite","Acción","RPG"], tags: ["accion","roguelite","rpg","familia","pixel art"], desc: "La familia Bergson lucha contra una corrupción que amenaza su hogar, alternando entre sus distintos miembros en combates roguelite. Pixel art precioso y una narrativa familiar muy cálida.", similar: ["Have a Nice Death", "Tunche"]},
 
     //{emoji: "🤖", title: "Hob", platform: "PC", code: "KDTTI-TQHR9-3FVV7", genres: ["Puzles","Plataformas","Aventura","Metroidvania"], tags: ["puzles","metroidvania","sin dialogos","exploracion","emocional"], desc: "Un niño repara un mundo mecánico enfermo transformando el propio paisaje con sus manos biónicas. Sin texto ni diálogos, de los creadores de Torchlight.", similar: ["Ori and the Blind Forest", "The Witness"]}, //Walford
 
@@ -565,21 +573,21 @@
 
     //{emoji: "🦒", title: "The Adventure Pals", platform: "PC & Mac", code: "LZJ80-6WGVV-C5GJT", genres: ["Plataformas","Aventura","Comedia"], tags: ["plataformas","humor","cooperativo","colorido","aventura"], desc: "Un niño y su jirafa con bigote mecánico se lanzan a rescatar a su padre de un empresario malvado. Plataformas coloridas, disparatadas y con mucho humor absurdo.", similar: ["UnMetal", "Tunche"]},
 
-    {emoji: "⏱️", title: "Retimed", platform: "PC & Mac", code: "V8KAD-57AC4-60AL9", genres: ["Puzles","Plataformas","Cooperativo"], tags: ["cooperativo","puzles","tiempo","plataformas","sincronizacion"], desc: "Dos jugadores controlan personajes que se mueven en momentos distintos del tiempo, obligados a sincronizarse para avanzar. Cooperativo de precisión pensado para jugar acompañado.", similar: ["Timelie", "Morkredd"]},
+    {emoji: "⏱️", title: "Retimed", platform: "PC & Mac", age: 7, code: "V8KAD-57AC4-60AL9", genres: ["Puzles","Plataformas","Cooperativo"], tags: ["cooperativo","puzles","tiempo","plataformas","sincronizacion"], desc: "Dos jugadores controlan personajes que se mueven en momentos distintos del tiempo, obligados a sincronizarse para avanzar. Cooperativo de precisión pensado para jugar acompañado.", similar: ["Timelie", "Morkredd"]},
 
-    {emoji: "🏝️", title: "RiME", platform: "PC", code: "6VHTP-9TZQP-6QMLW", genres: ["Puzles","Aventura","Exploración"], tags: ["puzles","emocional","exploracion","narrativa","arte"], desc: "Un niño naufraga en una isla misteriosa llena de puzles y ruinas. Un viaje visualmente deslumbrante sobre el duelo y la aceptación.", similar: ["Journey", "Gris"]},
+    {emoji: "🏝️", title: "RiME", platform: "PC", age: 12, code: "6VHTP-9TZQP-6QMLW", genres: ["Puzles","Aventura","Exploración"], tags: ["puzles","emocional","exploracion","narrativa","arte"], desc: "Un niño naufraga en una isla misteriosa llena de puzles y ruinas. Un viaje visualmente deslumbrante sobre el duelo y la aceptación.", similar: ["Journey", "Gris"]},
 
     //{emoji: "🏜️", title: "Journey", platform: "PC", code: "FP4PP-9RFJC-5QJXF", genres: ["Aventura","Exploración","Experiencia emocional"], tags: ["exploracion","emocional","arte","aventura","espiritual","sin dialogos","multijugador online","un jugador"], desc: "Un viaje sin diálogos por un desierto enorme hacia una montaña lejana. La historia se cuenta con música, paisajes y encuentros con otros jugadores.", similar: ["Abzû", "Flower"]}, //Bada
     
-    {emoji: "⚡", title: "Teslagrad 2", platform: "PC", code: "Q3785-NYBKW-7BAED", genres: ["Puzles","Plataformas","Aventura"], tags: ["puzles","plataformas","magnetismo","mitologia","sin dialogos"], desc: "Usas poderes magnéticos y eléctricos para resolver puzles de plataformas en un mundo nórdico contado sin una sola palabra. Secuela del culto Teslagrad, más grande y variada.", similar: ["Röki", "Bramble: The Mountain King"]}, //Papifrancy
+    {emoji: "⚡", title: "Teslagrad 2", platform: "PC", age: 7, code: "Q3785-NYBKW-7BAED", genres: ["Puzles","Plataformas","Aventura"], tags: ["puzles","plataformas","magnetismo","mitologia","sin dialogos"], desc: "Usas poderes magnéticos y eléctricos para resolver puzles de plataformas en un mundo nórdico contado sin una sola palabra. Secuela del culto Teslagrad, más grande y variada.", similar: ["Röki", "Bramble: The Mountain King"]}, //Papifrancy
 
-    {emoji: "💀", title: "Necroking", platform: "PC", code: "I3W8E-XE7VF-MXVX3", genres: ["Tácticas por turnos", "Roguelite", "Deckbuilding", "Fantasía oscura"], tags: ["necromancia", "estrategia", "pixel art", "roguelike", "auto battler", "no muertos", "un jugador"], desc: "Te pones la corona de un poderoso nigromante y comandas un ejército de más de 30 tipos de esqueletos y criaturas infernales para arrasar asentamientos en un mapa generado por procedimientos, combinando batallas tácticas por turnos con construcción de mazos.", similar: ["Slay the Spire", "Dicey Dungeons", "Card Hunter"]},
-    {emoji: "🐋", title: "Abzû", platform: "PC", code: "E3E4M-P9IB6-F6NAI", genres: ["Aventura", "Exploración", "Narrativa"], tags: ["submarino", "océano", "relajante", "atmosferico", "sin diálogos", "narrativa", "un jugador"], desc: "Un buceador explora un vasto y misterioso océano lleno de vida marina, ruinas antiguas y secretos, en una experiencia contemplativa creada por uno de los diseñadores de arte de Journey.", similar: ["Journey", "Flower", "Gris"]},
+    {emoji: "💀", title: "Necroking", platform: "PC", age: 12, code: "I3W8E-XE7VF-MXVX3", genres: ["Tácticas por turnos", "Roguelite", "Deckbuilding", "Fantasía oscura"], tags: ["necromancia", "estrategia", "pixel art", "roguelike", "auto battler", "no muertos", "un jugador"], desc: "Te pones la corona de un poderoso nigromante y comandas un ejército de más de 30 tipos de esqueletos y criaturas infernales para arrasar asentamientos en un mapa generado por procedimientos, combinando batallas tácticas por turnos con construcción de mazos.", similar: ["Slay the Spire", "Dicey Dungeons", "Card Hunter"]},
+    {emoji: "🐋", title: "Abzû", platform: "PC", age: 3, code: "E3E4M-P9IB6-F6NAI", genres: ["Aventura", "Exploración", "Narrativa"], tags: ["submarino", "océano", "relajante", "atmosferico", "sin diálogos", "narrativa", "un jugador"], desc: "Un buceador explora un vasto y misterioso océano lleno de vida marina, ruinas antiguas y secretos, en una experiencia contemplativa creada por uno de los diseñadores de arte de Journey.", similar: ["Journey", "Flower", "Gris"]},
     //{emoji: "🌙", title: "Moon Hunters", platform: "PC", code: "A66W3-ZR2RY-T9IVT", genres: ["Acción-RPG", "Roguelite", "Mitología", "Cooperativo"], tags: ["mitología", "cooperativo local", "narrativa ramificada", "pixel art", "acción", "exploración", "multijugador"], desc: "Un RPG de acción cooperativo (hasta 4 jugadores) sobre héroes que emprenden una odisea para descubrir el destino de un antiguo dios lunar; tus decisiones moldean la leyenda que se contará sobre ti.", similar: ["Hades", "Bastion", "Titan Souls"]},
-    {emoji: "🪝", title: "Cyber Hook", platform: "PC", code: "ZD8IW-HD3Y0-C2THW", genres: ["Plataformas", "Acción", "Speedrun"], tags: ["ciberpunk", "gancho", "velocidad", "reflejos", "neón", "arcade", "un jugador"], desc: "Un frenético juego de plataformas en primera persona centrado en el uso de un gancho de agarre para volar por niveles ciberpunk repletos de trampas, priorizando la velocidad y la fluidez del movimiento.", similar: ["Ghostrunner", "Neon White", "Mirror's Edge"]},
-    {emoji: "⚔️", title: "Ritual: Crown of Horns", platform: "PC", code: "X5IC7-CETF7-IJCI5", genres: ["Roguelite", "Acción isométrica", "Terror", "Disparos"], tags: ["ocultismo", "roguelike", "isométrico", "pixel art", "acción", "horror", "un jugador"], desc: "Un roguelite de acción isométrica ambientado en el salvaje oeste ocultista, donde un cazarrecompensas maldito debe enfrentarse a hordas demoníacas usando armas de fuego y rituales oscuros.", similar: ["Enter the Gungeon", "Children of Morta", "Dead Cells"]},
+    {emoji: "🪝", title: "Cyber Hook", platform: "PC", age: 7, code: "ZD8IW-HD3Y0-C2THW", genres: ["Plataformas", "Acción", "Speedrun"], tags: ["ciberpunk", "gancho", "velocidad", "reflejos", "neón", "arcade", "un jugador"], desc: "Un frenético juego de plataformas en primera persona centrado en el uso de un gancho de agarre para volar por niveles ciberpunk repletos de trampas, priorizando la velocidad y la fluidez del movimiento.", similar: ["Ghostrunner", "Neon White", "Mirror's Edge"]},
+    {emoji: "⚔️", title: "Ritual: Crown of Horns", platform: "PC", age: 16, code: "X5IC7-CETF7-IJCI5", genres: ["Roguelite", "Acción isométrica", "Terror", "Disparos"], tags: ["ocultismo", "roguelike", "isométrico", "pixel art", "acción", "horror", "un jugador"], desc: "Un roguelite de acción isométrica ambientado en el salvaje oeste ocultista, donde un cazarrecompensas maldito debe enfrentarse a hordas demoníacas usando armas de fuego y rituales oscuros.", similar: ["Enter the Gungeon", "Children of Morta", "Dead Cells"]},
     //{emoji: "🎭", title: "Broken Age", platform: "PC", code: "7ZAGR-8YHM7-K5R0R", genres: ["Aventura gráfica", "Point and click", "Narrativa"], tags: ["point and click", "narrativa", "puzles", "humor", "arte pintado a mano", "historia", "un jugador"], desc: "Point-and-click de Tim Schafer (Double Fine) que entrelaza las historias de Vella y Shay, dos jóvenes que viven vidas paralelas y opuestas, cada uno atrapado en su propia versión de la 'edad adulta'.", similar: ["Grim Fandango", "Day of the Tentacle", "The Longest Journey"]}, //Maiquel
-    {emoji: "🕯️", title: "Evan's Remains", platform: "PC", code: "7VCV7-V5Y8K-DEJ02", genres: ["Puzles", "Aventura", "Narrativa", "Ciencia ficción"], tags: ["puzles", "narrativa", "pixel art", "misterio", "ciencia ficción", "historia emotiva", "un jugador"], desc: "Un juego de puzles narrativo en pixel art sobre Dysis, quien viaja a una isla misteriosa para buscar a Evan, un joven genio desaparecido, desentrañando una historia sobre la soledad y las decisiones difíciles.", similar: ["Fez", "Iconoclasts", "To the Moon"]},
+    {emoji: "🕯️", title: "Evan's Remains", platform: "PC", age: 12, code: "7VCV7-V5Y8K-DEJ02", genres: ["Puzles", "Aventura", "Narrativa", "Ciencia ficción"], tags: ["puzles", "narrativa", "pixel art", "misterio", "ciencia ficción", "historia emotiva", "un jugador"], desc: "Un juego de puzles narrativo en pixel art sobre Dysis, quien viaja a una isla misteriosa para buscar a Evan, un joven genio desaparecido, desentrañando una historia sobre la soledad y las decisiones difíciles.", similar: ["Fez", "Iconoclasts", "To the Moon"]},
     //{emoji: "🧩", title: "TaniNani", platform: "PC", code: "03J98-967Q2-622ZY", genres: ["Puzles", "Casual", "Familiar"], tags: ["puzles", "casual", "adorable", "2D", "relajante", "familiar", "un jugador"], desc: "Un tierno juego de puzles en el que mueves fragmentos del nivel, en lugar de a los personajes, para ayudar a Tani y Nani a reencontrarse y encontrar el cristal, a lo largo de 120 niveles hechos a mano.", similar: ["Baba Is You", "Unpacking", "A Good Snowman Is Hard To Build"]}, //Fani
     //{emoji: "🦋", title: "Beasts of Maravilla Island", platform: "PC", code: "7PEDM-2DGW7-FY86J", genres: ["Aventura", "Exploración", "Fotografía"], tags: ["fotografía", "naturaleza", "exploración", "relajante", "criaturas fantásticas", "puzles ambientales", "un jugador"], desc: "Ponte en la piel de una joven fotógrafa de naturaleza que explora una isla mágica sudamericana, fotografiando criaturas fantásticas inspiradas en la fauna real para resolver puzles ambientales y desvelar secretos.", similar: ["Bugsnax", "A Short Hike", "TOEM"]}, //Bada
     //{emoji: "🎵", title: "Figment", platform: "PC", code: "PVL2I-HR4YQ-0F0NB", genres: ["Aventura", "Puzles", "Musical", "Fantasía"], tags: ["musical", "surrealista", "aventura", "puzles", "colores vivos", "narrativa", "banda sonora", "un jugador"], desc: "Explora la mente humana convertida en un mundo surrealista y musical, donde Dusty y su compañera Piper deben enfrentar los miedos que se han apoderado del subconsciente, combinando puzles con combates rítmicos.", similar: ["Costume Quest", "A Hat in Time", "Psychonauts"]},
@@ -626,12 +634,15 @@
 
   const sortDefaultBtn = document.getElementById('sortDefault');
   const sortAZBtn = document.getElementById('sortAZ');
+  const sortAgeBtn = document.getElementById('sortAge');
   sortDefaultBtn.onclick = () => { sortMode = 'default'; updateSortButtons(); renderGrid(); };
   sortAZBtn.onclick = () => { sortMode = 'az'; updateSortButtons(); renderGrid(); };
+  sortAgeBtn.onclick = () => { sortMode = 'age'; updateSortButtons(); renderGrid(); };
 
   function updateSortButtons(){
     sortDefaultBtn.classList.toggle('active', sortMode === 'default');
     sortAZBtn.classList.toggle('active', sortMode === 'az');
+    sortAgeBtn.classList.toggle('active', sortMode === 'age');
   }
 
   function renderFilters(){
@@ -655,6 +666,8 @@
     let list = active ? GAMES.filter(g => g.genres.includes(active)) : [...GAMES];
     if(sortMode === 'az'){
       list = [...list].sort((a, b) => a.title.localeCompare(b.title, 'es'));
+    } else if(sortMode === 'age'){
+      list = [...list].sort((a, b) => (a.age ?? 99) - (b.age ?? 99) || a.title.localeCompare(b.title, 'es'));
     }
     grid.innerHTML = '';
     if(list.length === 0){
@@ -667,7 +680,10 @@
       card.innerHTML = `
         <div class="card-top">
           <span class="glyph">${g.emoji}</span>
-          <span class="platform">${g.platform}</span>
+          <div class="badge-group">
+            ${g.age ? `<span class="age-badge">+${g.age}</span>` : ''}
+            <span class="platform">${g.platform}</span>
+          </div>
         </div>
         <h2>${g.title}</h2>
         <div class="genres">${g.genres.join(' · ')}</div>
@@ -690,6 +706,7 @@
         <div class="modal-glyph">${g.emoji}</div>
         <h2>${g.title}</h2>
         <div class="modal-meta">
+          ${g.age ? `<span class="age-badge">+${g.age}</span>` : ''}
           <span class="platform">${g.platform}</span>
           <span class="modal-genres">${g.genres.join(' · ')}</span>
         </div>
@@ -699,8 +716,11 @@
         <div>
           <p class="modal-section-label">Código del juego</p>
           <div class="modal-code-box">
-            <code class="${g.code ? '' : 'empty'}" id="modalCode">${g.code ? g.code : 'Sin código añadido'}</code>
-            <button class="copy-btn" id="copyCodeBtn" ${g.code ? '' : 'disabled'}>Copiar</button>
+            <code class="${g.code ? 'masked' : 'empty'}" id="modalCode">${g.code ? g.code : 'Sin código añadido'}</code>
+            <div class="code-actions">
+              ${g.code ? '<button class="copy-btn" id="toggleCodeBtn" aria-pressed="false">Mostrar</button>' : ''}
+              <button class="copy-btn" id="copyCodeBtn" ${g.code ? '' : 'disabled'}>Copiar</button>
+            </div>
           </div>
         </div>
         <div>
@@ -717,6 +737,13 @@
     document.getElementById('modalClose').addEventListener('click', closeModal);
     const copyBtn = document.getElementById('copyCodeBtn');
     if(g.code){
+      const toggleBtn = document.getElementById('toggleCodeBtn');
+      const codeEl = document.getElementById('modalCode');
+      toggleBtn.addEventListener('click', () => {
+        const hidden = codeEl.classList.toggle('masked');
+        toggleBtn.textContent = hidden ? 'Mostrar' : 'Ocultar';
+        toggleBtn.setAttribute('aria-pressed', String(!hidden));
+      });
       copyBtn.addEventListener('click', () => {
         navigator.clipboard.writeText(g.code).then(() => {
           copyBtn.textContent = 'Copiado';
