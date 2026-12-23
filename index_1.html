@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcade nocturno · Biblioteca de juegos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void: #0b0c1f;
+    --void-2: #14152e;
+    --pink: #ff5da8;
+    --pink-dim: #c8437f;
+    --cyan: #5be3e0;
+    --cyan-dim: #3ba9a7;
+    --violet: #8c7bd6;
+    --ink: #e7e4f7;
+    --ink-dim: #9b96c2;
+    --card-bg: #14132c;
+    --border: rgba(231,228,247,0.10);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(255,93,168,0.16), transparent 60%),
+      radial-gradient(ellipse 800px 550px at 100% 5%, rgba(91,227,224,0.14), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 50% 120%, rgba(140,123,214,0.12), transparent 60%),
+      var(--void);
+    color:var(--ink);
+    font-family:'Manrope', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:relative;
+    padding:88px 6vw 64px;
+    overflow:hidden;
+    border-bottom:1px solid var(--border);
+  }
+  .neon-glow{
+    position:absolute;
+    left:6vw; top:36px;
+    width:13px; height:13px;
+    border-radius:3px;
+    background:var(--pink);
+    box-shadow:0 0 20px 7px rgba(255,93,168,0.55);
+    animation:pulse 2.4s ease-in-out infinite;
+    transform:rotate(45deg);
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1; box-shadow:0 0 20px 7px rgba(255,93,168,0.55); background:var(--pink);}
+    50%{opacity:0.85; box-shadow:0 0 16px 6px rgba(91,227,224,0.5); background:var(--cyan);}
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    margin:0 0 18px 32px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:clamp(36px, 5.4vw, 64px);
+    line-height:1.05;
+    letter-spacing:-0.01em;
+    margin:0 0 20px;
+    max-width:15ch;
+  }
+  h1 em{font-style:normal; color:var(--pink); font-weight:700;}
+  header p.sub{
+    max-width:54ch;
+    font-size:16.5px;
+    line-height:1.6;
+    color:var(--ink-dim);
+    margin:0;
+  }
+  .count-line{
+    margin-top:36px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-dim);
+    letter-spacing:0.03em;
+  }
+  .count-line b{color:var(--cyan); font-weight:700;}
+
+  /* ---------- filters ---------- */
+  .filters{
+    position:sticky; top:0; z-index:10;
+    display:flex; flex-wrap:wrap; gap:8px;
+    padding:18px 6vw;
+    background:rgba(11,12,31,0.9);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .chip{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.02em;
+    padding:7px 14px;
+    border-radius:7px;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--ink-dim);
+    cursor:pointer;
+    transition:border-color .15s, color .15s, background .15s, box-shadow .15s;
+  }
+  .chip:hover{border-color:var(--cyan-dim); color:var(--ink); box-shadow:0 0 10px rgba(91,227,224,0.25);}
+  .chip.active{
+    background:var(--cyan);
+    border-color:var(--cyan);
+    color:var(--void);
+    font-weight:700;
+    box-shadow:0 0 14px rgba(91,227,224,0.45);
+  }
+
+  .sort-bar{
+    display:flex; align-items:center; gap:10px;
+    padding:16px 6vw 0;
+    flex-wrap:wrap;
+  }
+  .sort-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin-right:2px;
+  }
+  .sort-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    padding:6px 13px;
+    border-radius:7px;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--ink-dim);
+    cursor:pointer;
+    transition:border-color .15s, color .15s, background .15s;
+  }
+  .sort-btn:hover{border-color:var(--violet); color:var(--ink);}
+  .sort-btn.active{
+    background:var(--violet);
+    border-color:var(--violet);
+    color:var(--void);
+    font-weight:700;
+  }
+
+  .announce{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin:28px 6vw 0;
+    padding:14px 18px;
+    border-radius:10px;
+    background:rgba(140,123,214,0.14);
+    border:1px solid rgba(140,123,214,0.36);
+  }
+  .announce-text{
+    font-size:13.5px;
+    line-height:1.5;
+    color:var(--ink);
+  }
+  .announce-text b{color:var(--pink); font-weight:700;}
+  .announce-close{
+    flex-shrink:0;
+    width:26px; height:26px;
+    border-radius:6px;
+    border:1px solid rgba(140,123,214,0.4);
+    background:transparent;
+    color:var(--ink-dim);
+    font-size:12px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:border-color .15s, color .15s;
+  }
+  .announce-close:hover{border-color:var(--pink); color:var(--pink);}
+  .announce.hidden{display:none;}
+  @media (max-width:560px){
+    .announce{margin:20px 6vw 0; flex-direction:column; align-items:flex-start;}
+  }
+
+  /* ---------- grid ---------- */
+  main{padding:56px 6vw 100px;}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));
+    gap:22px;
+  }
+  .card{
+    position:relative;
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-left:3px solid var(--pink-dim);
+    border-radius:10px;
+    padding:26px 24px 24px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    cursor:pointer;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    border-left-color:var(--pink);
+    border-color:rgba(91,227,224,0.35);
+    box-shadow:0 16px 34px -14px rgba(0,0,0,0.6), 0 0 22px -6px rgba(255,93,168,0.35);
+  }
+  .card-top{display:flex; align-items:flex-start; justify-content:space-between; gap:12px;}
+  .badge-group{display:flex; align-items:center; gap:6px;}
+  .glyph{font-size:26px; line-height:1;}
+  .age-badge{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    font-weight:700;
+    color:var(--void);
+    background:var(--cyan);
+    border-radius:5px;
+    padding:3px 7px;
+    white-space:nowrap;
+  }
+  .platform{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--ink-dim);
+    border:1px solid var(--border);
+    border-radius:5px;
+    padding:3px 7px;
+    white-space:nowrap;
+  }
+  .card h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:21px;
+    margin:0;
+    line-height:1.15;
+  }
+  .genres{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.03em;
+    color:var(--pink);
+    text-transform:uppercase;
+  }
+  .card p.desc{
+    font-size:14px;
+    line-height:1.6;
+    color:var(--ink-dim);
+    margin:0;
+    flex-grow:1;
+  }
+  .tags{display:flex; flex-wrap:wrap; gap:6px;}
+  .tag{
+    font-size:11px;
+    padding:4px 9px;
+    border-radius:6px;
+    background:rgba(140,123,214,0.16);
+    color:#c9bfef;
+    border:1px solid rgba(140,123,214,0.32);
+  }
+  .similar{
+    font-size:12px;
+    color:var(--ink-dim);
+    border-top:1px solid var(--border);
+    padding-top:12px;
+  }
+  .similar span{color:var(--cyan);}
+  .empty{
+    grid-column:1/-1;
+    text-align:center;
+    padding:60px 0;
+    color:var(--ink-dim);
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+  }
+
+  footer{
+    padding:30px 6vw 50px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color:var(--ink-dim);
+    border-top:1px solid var(--border);
+  }
+
+  /* ---------- modal ---------- */
+  .overlay{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(6,6,17,0.78);
+    backdrop-filter:blur(4px);
+    z-index:100;
+    align-items:flex-start;
+    justify-content:center;
+    padding:6vh 20px;
+    overflow-y:auto;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--void-2);
+    border:1px solid var(--border);
+    border-radius:16px;
+    max-width:560px;
+    width:100%;
+    overflow:hidden;
+    box-shadow:0 30px 70px -20px rgba(0,0,0,0.7), 0 0 40px -10px rgba(255,93,168,0.2);
+  }
+  .modal-hero{
+    position:relative;
+    padding:40px 32px 26px;
+    background:
+      radial-gradient(ellipse 400px 200px at 20% 0%, rgba(255,93,168,0.18), transparent 60%),
+      radial-gradient(ellipse 400px 200px at 100% 0%, rgba(91,227,224,0.16), transparent 60%);
+    border-bottom:1px solid var(--border);
+  }
+  .modal-close{
+    position:absolute; top:18px; right:18px;
+    width:30px; height:30px;
+    border-radius:7px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,0.04);
+    color:var(--ink-dim);
+    font-size:14px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:border-color .15s, color .15s;
+  }
+  .modal-close:hover{border-color:var(--pink); color:var(--pink);}
+  .modal-glyph{font-size:38px; margin-bottom:10px;}
+  .modal-hero h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:27px;
+    margin:0 0 14px;
+    line-height:1.15;
+    max-width:80%;
+  }
+  .modal-meta{display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
+  .modal-genres{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.03em;
+    color:var(--pink);
+    text-transform:uppercase;
+  }
+  .modal-body{padding:28px 32px 34px; display:flex; flex-direction:column; gap:22px;}
+  .modal-body .desc{font-size:14.5px; line-height:1.65; color:var(--ink); margin:0;}
+  .modal-section-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin:0 0 10px;
+  }
+  .modal-similar-list{
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+  .modal-similar-list span{
+    font-size:13px;
+    padding:6px 12px;
+    border-radius:8px;
+    background:rgba(140,123,214,0.16);
+    color:#c9bfef;
+    border:1px solid rgba(140,123,214,0.32);
+  }
+  .modal-code-box{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background:rgba(0,0,0,0.28);
+    border:1px dashed var(--border);
+    border-radius:9px;
+    padding:12px 16px;
+  }
+  .modal-code-box code{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--cyan);
+    letter-spacing:0.04em;
+    word-break:break-all;
+  }
+  .modal-code-box code.masked{
+    filter:blur(6px);
+    user-select:none;
+    cursor:pointer;
+    transition:filter .2s;
+  }
+  .modal-code-box .code-actions{
+    display:flex;
+    gap:8px;
+    flex-shrink:0;
+  }
+  .modal-code-box code.empty{
+    color:var(--ink-dim);
+    font-style:italic;
+  }
+  .copy-btn{
+    flex-shrink:0;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.02em;
+    padding:7px 12px;
+    border-radius:7px;
+    border:1px solid var(--pink-dim);
+    background:transparent;
+    color:var(--pink);
+    cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .copy-btn:hover{background:var(--pink); color:var(--void);}
+  .copy-btn:disabled{
+    opacity:0.4;
+    cursor:default;
+    border-color:var(--border);
+    color:var(--ink-dim);
+  }
+  .copy-btn:disabled:hover{background:transparent; color:var(--ink-dim);}
+
+  /* ---------- nieve ---------- */
+  
+  #snow{
+    position:fixed; inset:0;
+    width:100%; height:100%;
+    pointer-events:none;  /* no bloquea los clics */
+    z-index:50;
+  }
+
+
+  /* ---------- Nieve acumulada sobre los paneles ---------- */
+  .card{position:relative;}
+  .snow-cap{
+    position:absolute; left:-2px; right:-2px; bottom:calc(100% - 3px);
+    height:calc(var(--snow, 0) * 0.34px);
+    background:linear-gradient(#ffffff, #dbe6f6);
+    border-radius:50% 50% 0 0 / 100% 100% 0 0;
+    box-shadow:0 0 10px rgba(255,255,255,0.3);
+    pointer-events:none;
+    transition:height .6s ease;
+  }
+  .snow-cap::before, .snow-cap::after{
+    content:""; position:absolute; bottom:0;
+    background:#f4f8ff;
+    border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  }
+  .snow-cap::before{left:8%; width:26%; height:130%;}
+  .snow-cap::after{right:10%; width:32%; height:115%;}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="neon-glow"></span>
+  <p class="eyebrow">sala arcade / colección personal</p>
+  <h1>Pequeños mundos <em>encendidos</em> en la noche.</h1>
+  <p class="sub">Una biblioteca de juegos narrativos, atmosféricos y de exploración — de los que se juegan a oscuras, con la pantalla como única luz de la habitación.</p>
+  <div class="count-line">Juegos en la colección: <b id="countLabel">15</b></div>
+</header>
+
+<div class="sort-bar">
+  <span class="sort-label">Orden</span>
+  <button class="sort-btn active" id="sortDefault">Añadidos</button>
+  <button class="sort-btn" id="sortAZ">A → Z</button>
+  <button class="sort-btn" id="sortAge">Edad</button>
+</div>
+
+<div class="filters" id="filters"></div>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<footer>index.html · estructura pensada para añadir más juegos al array GAMES</footer>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+
+<script>
+  // ---- Añade más juegos aquí, siguiendo la misma estructura ----
+  const GAMES = [
+    {emoji: "🕯️", title: "Alisa", platform: "PC", age: 16, code: "7KX9N-EC0D2-L34ZP", genres: ["Terror de supervivencia","Aventura","Puzles"], tags: ["terror","survival horror","retro","camara fija","puzles","atmosferico","un jugador"], desc: "Survival horror a la vieja usanza, con estética de los años 90, cámaras fijas y control clásico. Alisa recorre una mansión llena de criaturas y secretos mientras gestiona recursos y resuelve puzles.", similar: ["Signalis"]},
+    {emoji: "🏟️", title: "Alina of the Arena", platform: "PC", age: 12, code: "C3TBF-Y7Z02-6BBB5", genres: ["Roguelite","Cartas","Estrategia"], tags: ["roguelite","cartas","tactico","gladiadores","por turnos","un jugador"], desc: "Alina es una gladiadora que lucha por su libertad en una arena brutal. Combate táctico por turnos con cartas y una aventura roguelite en la que cada partida es distinta.", similar: ["Slay the Spire", "Inscryption"]},
+    {emoji: "🌿", title: "Tunche", platform: "PC", age: 12, code: "IRIBL-BQLZL-ADN5E", genres: ["Roguelite","Acción","Cooperativo"], tags: ["roguelite","accion","cooperativo","pixel art","mitologia","amazonas","multijugador"], desc: "Brawler roguelite inspirado en la mitología amazónica. Eliges un héroe, recorres la selva derrotando criaturas y jefes, y mejoras tu build en cada intento, solo o en cooperativo.", similar: ["Hades", "Moonlighter"]},
+    {emoji: "🦊", title: "Tunic", platform: "PC & Mac", age: 7, code: "HJC70-WYRPM-9X7IG", genres: ["Aventura","Acción","Puzles"], tags: ["aventura","combate","puzles","misterio","manual secreto","exploracion","un jugador"], desc: "Un zorrito explora un mundo desconocido guiado por un manual de instrucciones incompleto y escrito en un idioma que no entiendes. Aventura de acción a lo Zelda con secretos por descubrir.", similar: ["Hollow Knight", "Baba Is You"]},
+    {emoji: "🎨", title: "Gris", platform: "PC & Mac", age: 3, code: "W5V88-J36L6-LJCRE", genres: ["Plataformas","Aventura","Experiencia artística"], tags: ["emocional","arte","exploracion","plataformas","minimalista","duelo","sin texto","un jugador"], desc: "Gris pierde la voz y su mundo se desvanece en escala de grises. Un plataformas silencioso sobre atravesar el duelo, recuperando color a medida que avanza.", similar: ["Journey", "Chicory: A Colorful Tale"]},
+    {emoji: "🏔️", title: "Celeste", platform: "PC & Mac", age: 7, code: "3I7A0-T3JQX-LA84N", genres: ["Plataformas","Acción","Narrativa"], tags: ["plataformas","narrativa","emocional","dificultad","indie","precision","banda sonora","un jugador"], desc: "Madeline sube la montaña Celeste luchando contra sus propios miedos. Plataformas muy precisas, gran banda sonora y una historia emocional.", similar: ["Wandersong"]},
+    {emoji: "⏰", title: "Braid", platform: "PC & Mac", age: 7, code: "TAX0L-2Z95W-FJCKC", genres: ["Puzles","Plataformas","Indie"], tags: ["puzles","tiempo","rebobinar","plataformas","indie clasico","corto","un jugador"], desc: "Tim persigue a una princesa manipulando el tiempo de formas distintas en cada mundo: rebobinar, objetos inmunes al tiempo, sombras que repiten tus pasos. Uno de los primeros grandes puzles indie.", similar: ["Baba Is You", "Superliminal"]},
+    {emoji: "🔫", title: "F.E.A.R. Collection", platform: "PC", age: 18, code: "QIP8W-6VH3N-CVQZM", genres: ["Acción","Terror","Primera persona"], tags: ["shooter","terror","fps","tiempo bala","sobrenatural","un jugador"], desc: "Shooter en primera persona con tiroteos muy intensos, cámara lenta y una atmósfera de terror sobrenatural. La colección reúne el juego original y sus expansiones.", similar: ["Signalis"]},
+    {emoji: "💰", title: "Overlooting", platform: "PC", age: 7, code: "5NKH0-JNMGD-5DE2B", genres: ["Roguelite","Gestión","Estrategia"], tags: ["roguelite","inventario","loot","sinergias","build","un jugador"], desc: "Roguelite de gestión de inventario: saqueas equipo, combinas piezas de un mismo set para desbloquear bonus y elijes habilidades de un árbol que cambia cada partida para derrotar a los jefes.", similar: ["Moonlighter", "Slay the Spire"]},
+    {emoji: "🤼", title: "Guacamelee! Super Turbo Championship Edition", platform: "PC", age: 12, code: "JC538-DQ3YA-GFG57", genres: ["Metroidvania","Acción","Plataformas"], tags: ["metroidvania","lucha","mexico","humor","cooperativo","combos","multijugador","un jugador"], desc: "Juan, un agavero convertido en luchador enmascarado, viaja entre el mundo de los vivos y el de los muertos para rescatar a su amada. Combates con combos, plataformas y mucho humor, con cooperativo para dos jugadores.", similar: ["Guacamelee! 2", "Hollow Knight"]},
+    {emoji: "🃏", title: "Stray Path", platform: "PC", age: 7, code: "GWJYY-39QBZ-M5ZPN", genres: ["Roguelite","Cartas","Estrategia"], tags: ["roguelite","cartas","freecell","estrategia","casual","personajes","un jugador"], desc: "Roguelite de cartas que mezcla la mecánica del FreeCell con la aventura. Cada partida eliges un personaje, arrastras cartas de habilidad y objetos, y decides si combatir o evitar a los enemigos en un mundo generado al azar.", similar: ["Slay the Spire", "Inscryption"]},
+    {emoji: "⛵", title: "Spiritfarer", platform: "PC & Mac", age: 7, code: "ENT40-0A4P6-DXMYB", genres: ["Gestión","Aventura","Casual"], tags: ["cozy","gestion","emocional","duelo","barco","despedidas","un jugador"], desc: "Eres la nueva barquera de los espíritus: construyes un barco, cuidas a tus pasajeros y, finalmente, los despides. Una historia tierna sobre el duelo disfrazada de juego de gestión.", similar: ["Dordogne", "APICO"]},
+    {emoji: "⚔️", title: "Sclash", platform: "PC", age: 12, code: "ZGDBL-FZET8-WHC6I", genres: ["Lucha","Acción","Deportivo"], tags: ["lucha","samurai","minimalista","competitivo","duelos"], desc: "Duelos de samuráis 1 contra 1 donde un solo golpe bien colocado decide el combate. Minimalista, rápido y muy técnico, inspirado en el cine de espadachines.", similar: ["Neon White"]},
+    {emoji: "🍛", title: "Venba", platform: "PC & Mac", age: 3, code: "DRZC2-C42KR-Z27EY", genres: ["Aventura narrativa","Casual","Cocina"], tags: ["narrativo","cocina","familia","inmigracion","corto","emocional","un jugador"], desc: "Una madre inmigrante india reconstruye recetas familiares deshechas por el tiempo mientras cría a su hijo en un país nuevo. Cocinar como forma de mantener viva una identidad.", similar: ["Dordogne", "Unpacking"]},
+    {emoji: "🐾", title: "Monster Tribe", platform: "PC", age: 7, code: "7Z6E7-42K7M-3MXVK", genres: ["RPG","Aventura","Estrategia"], tags: ["rpg","criaturas","por turnos","exploracion","coleccionismo","isla","un jugador"], desc: "Eres un sabio con vínculo especial con los Ateyan, criaturas mágicas que desaparecieron de la isla de Akama. Recoge y entrena a tu ejército, explora ruinas y torres, y combate por turnos para detener la Grieta.", similar: ["Moonlighter", "Children of Morta: Complete Edition"]},
+    {emoji: "🏍️", title: "Sable", platform: "PC", age: 7, code: "B4IWL-TF96C-W4YQ7", genres: ["Aventura","Exploración","Mundo abierto"], tags: ["exploracion","mundo abierto","desierto","identidad","calmado","sin combate","un jugador"], desc: "Sable recorre un desierto en su moto flotante como rito de paso hacia la edad adulta, eligiendo su propia máscara y su propio camino. Exploración sosegada sin combate ni presión.", similar: ["Journey", "Outer Wilds"]},
+    {emoji: "👏", title: "One Hand Clapping", platform: "PC", age: 3, code: "6C42E-3HAC4-MZED4", genres: ["Plataformas","Musical","Puzles"], tags: ["musical","voz","microfono","plataformas","puzles","relajante","un jugador"], desc: "Plataformas en el que controlas el mundo con tu voz: cantas o tarareas al micrófono para transformar el entorno y avanzar por niveles cargados de música.", similar: ["Wandersong"]},
+    {emoji: "🌀", title: "Omno", platform: "PC", age: 3, code: "BI6R0-HBNFC-W8QIL", genres: ["Aventura","Exploración","Puzles","Relajante"], tags: ["exploracion","relajante","puzles","atmosferico","sin texto","un jugador"], desc: "Aventura de exploración sin palabras por tierras antiguas y misteriosas. Se juega a un ritmo tranquilo, resolviendo puzles y descubriendo los secretos de una civilización perdida.", similar: ["Journey", "Gris"]},
+    {emoji: "🎷", title: "The Forest Quartet", platform: "PC", age: 12, code: "5GXGJ-22PEJ-DZYD7", genres: ["Puzles","Aventura narrativa","Musical"], tags: ["narrativo","musical","puzles","emocional","duelo","sin texto","un jugador"], desc: "Puzle narrativo en 3D en el que encarnas el espíritu de la cantante de una banda que ya no está. Entras en la mente de tres de sus compañeros y usas tu voz para enfrentar su dolor en un último concierto de despedida.", similar: ["Gris", "Wandersong"]},
+    {emoji: "🏪", title: "Moonlighter", platform: "PC & Mac", age: 7, code: "0HRXJ-6FXT6-2F2GB", genres: ["Roguelite","RPG","Gestión"], tags: ["roguelite","gestion","mazmorras","comercio","pixel art","un jugador"], desc: "Un tendero de día se convierte en aventurero de noche, explorando mazmorras generadas proceduralmente para surtir su propia tienda. Gestión y combate roguelite a partes iguales.", similar: ["Revita"]},
+    {emoji: "💥", title: "Neon Abyss", platform: "PC", age: 12, code: "9EMWY-QIVEA-GJK03", genres: ["Roguelite","Acción","Plataformas"], tags: ["roguelite","accion","shooter","neon","mazmorras","objetos","mascotas","un jugador"], desc: "Roguelite de acción y plataformas en un abismo de neón, con disparos frenéticos, cientos de objetos que se combinan entre sí y jefes cada pocas salas.", similar: ["Hades", "Cult of the Lamb"]},
+    {emoji: "🍇", title: "Dordogne", platform: "PC", age: 7, code: "3YDQX-FEBXA-GCAT4", genres: ["Aventura narrativa","Puzles"], tags: ["narrativo","acuarela","nostalgia","emocional","verano"], desc: "Mimi vuelve de adulta a la casa de su abuela en la campiña francesa, reviviendo un verano de la infancia a través de sus recuerdos. Pintado enteramente a acuarela.", similar: ["What Remains of Edith Finch", "Venba"]},
+    {emoji: "🌲", title: "Bramble: The Mountain King", platform: "PC", age: 16, code: "FILI3-YDTE0-AR9P5", genres: ["Aventura","Terror suave","Fantasía","Exploración","Puzles"], tags: ["aventura","fantasía","terror","narrativa","mitología","exploración","nórdico","atmosferico","un jugador"], desc: "Olle se adentra en un bosque oscuro inspirado en la mitología nórdica para rescatar a su hermana secuestrada. Belleza inquietante y criaturas del folclore escandinavo.", similar: ["Röki", "Limbo"]},
+    {emoji: "🐝", title: "APICO", platform: "PC", age: 3, code: "XYTKB-7LWM3-WKC9M", genres: ["Simulación","Aventura","Puzles","Casual"], tags: ["cozy","apicultura","exploracion","crafteo","relajante","un jugador"], desc: "Crías abejas de todo el mundo, exploras biomas y ayudas a los habitantes de un pueblo en un juego de apicultura muy tranquilo. Pixel art precioso y cero presión, ideal para desconectar.", similar: ["A Short Hike", "Stardew Valley"]},
+    {emoji: "🏜️", title: "Journey", platform: "PC", age: 7, code: "D7XVG-P0ME3-DDBFD", genres: ["Aventura","Exploración","Experiencia emocional"], tags: ["exploracion","emocional","arte","aventura","espiritual","sin dialogos","multijugador online","un jugador"], desc: "Un viaje sin diálogos por un desierto enorme hacia una montaña lejana. La historia se cuenta con música, paisajes y encuentros con otros jugadores.", similar: ["Sable", "Flower"]},
+    {emoji: "🌸", title: "Flower", platform: "PC", age: 3, code: "WGKMJ-GQ29K-LCN5P", genres: ["Aventura","Exploración","Experiencia artística","Relajante","Casual"], tags: ["relajante","naturaleza","exploración","emocional","arte","minimalista","viento","corto","sin combate"], desc: "Controlas el viento llevando un pétalo por distintos paisajes, devolviendo color y vida a mundos apagados. Sin combates, corto y emocional.", similar: ["Journey", "Chicory: A Colorful Tale"]},
+    {emoji: "👨‍👩‍👧‍👦", title: "Children of Morta: Complete Edition", platform: "PC & Mac", age: 12, code: "F9Y00-Z4A3Q-IJMT3", genres: ["Roguelite","Acción","RPG"], tags: ["accion","roguelite","rpg","familia","pixel art"], desc: "La familia Bergson lucha contra una corrupción que amenaza su hogar, alternando entre sus distintos miembros en combates roguelite. Pixel art precioso y una narrativa familiar muy cálida.", similar: ["Hades", "Moonlighter"]},
+    {emoji: "🤖", title: "Hob", platform: "PC", age: 7, code: "CFCWX-08RKB-3MXDV", genres: ["Puzles","Plataformas","Aventura","Metroidvania"], tags: ["puzles","metroidvania","sin dialogos","exploracion","emocional"], desc: "Un niño repara un mundo mecánico enfermo transformando el propio paisaje con sus manos biónicas. Sin texto ni diálogos, de los creadores de Torchlight.", similar: ["Hyper Light Drifter", "The Witness"]},
+    {emoji: "🛰️", title: "Citizen Sleeper", platform: "PC & Mac", age: 16, code: "WYYPG-2LCRM-QD9MF", genres: ["RPG narrativo","Ciencia ficción"], tags: ["narrativo","ciencia ficcion","dados","emocional","historia","estacion espacial","identidad","un jugador"], desc: "Eres una mente artificial en un cuerpo sintético fabricado para trabajar hasta desgastarse, huido a una estación espacial en decadencia. RPG narrativo basado en dados sobre identidad, explotación y comunidad.", similar: ["Disco Elysium", "Outer Wilds"]},
+    {emoji: "🎨", title: "Hue", platform: "PC", age: 7, code: "FYV9B-DGCMG-WCDHZ", genres: ["Puzles","Plataformas","Aventura"], tags: ["puzles","plataformas","colores","narrativo","minimalista","un jugador"], desc: "Un niño busca a su madre en un mundo en blanco y negro. Con una rueda de colores cambias el fondo, y los obstáculos del mismo color desaparecen: un puzle-plataformas en el que cada color abre nuevas posibilidades.", similar: ["Limbo", "Braid"]},
+    {emoji: "🎻", title: "Neversong", platform: "PC & Linux", age: 12, code: "6RTT0-LC2W0-3Q4XZ", genres: ["Aventura","Plataformas","Terror suave"], tags: ["aventura","plataformas","oscuro","pixel art","musica","narrativo","un jugador"], desc: "Peet despierta de un coma en un mundo oscuro y retorcido y debe rescatar a su novia Wren. Aventura de plataformas con exploración, combate y una atmósfera inquietante.", similar: ["Inside", "Limbo"]},
+    {emoji: "🏝️", title: "RiME", platform: "PC", age: 12, code: "7Z6E7-42K7M-3MXVK", genres: ["Aventura","Puzles","Exploración"], tags: ["aventura","puzles","isla","exploracion","atmosferico","emocional","sin dialogos","un jugador"], desc: "Un niño naufraga en una isla misteriosa y la recorre sin palabras para descubrir su historia. Mezcla exploración, plataformas y puzles en un mundo luminoso con una banda sonora muy emotiva.", similar: ["Journey", "Gris"]},
+    {emoji: "🥷", title: "10 Second Ninja X", platform: "PC", age: 12, code: "XYLXL-9WG6P-N3IA6", genres: ["Plataformas","Acción","Speedrun"], tags: ["speedrun","plataformas","ninja","dificultad","precision","reintentos","un jugador"], desc: "Plataformas de acción en el que cada nivel debe superarse en solo 10 segundos. Eliminas robots con shurikens y saltos precisos, y repites una y otra vez hasta conseguir la ejecución perfecta.", similar: ["Neon White", "Celeste"]},
+    {emoji: "📖", title: "Tengami", platform: "PC & Mac", age: 3, code: "QXGLG-YAQDQ-ZRWIY", genres: ["Puzles","Aventura","Experiencia artística"], tags: ["puzles","papel","pop-up","japon","relajante","banda sonora","un jugador"], desc: "Aventura de puzles ambientada en un libro desplegable de papel inspirado en el Japón feudal. Abres, pliegas y desplazas las páginas para avanzar en un viaje tranquilo y muy artístico.", similar: ["Gris", "Journey"]},
+    {emoji: "🐱", title: "Claws of Furry", platform: "PC", age: 12, code: "BIFB3-4ZKTX-JCBV0", genres: ["Acción","Lucha","Cooperativo"], tags: ["beat em up","gatos","ninja","cooperativo local","roguelite","arcade","multijugador"], desc: "Beat em up arcade con gatos ninja que luchan por rescatar a su maestro. Modos roguelite, arena y aventura lineal con checkpoints, arte pintado a mano y cooperativo local para hasta cuatro jugadores.", similar: ["Sclash", "Cuphead"]},
+    {emoji: "💀", title: "Skully", platform: "PC", age: 7, code: "WH7LY-4HT74-2WQ6M", genres: ["Plataformas","Aventura","Exploración"], tags: ["plataformas","3d","calavera","isla","humor","aventura","un jugador"], desc: "Una calavera cobra vida en una isla y rueda, salta y usa el poder de la arcilla para superar obstáculos y descubrir los secretos del lugar. Aventura de plataformas con tono desenfadado.", similar: ["Stray", "Sable"]},
+    {emoji: "🖌️", title: "SuchArt: Genius Artist Simulator", platform: "PC", age: 3, code: "9A53D-ZWHWR-EVCD7", genres: ["Simulación","Casual","Creatividad"], tags: ["simulador","arte","pintura","relajante","creativo","cozy","un jugador"], desc: "Simulador en el que vives como artista: pintas cuadros con herramientas de dibujo, los vendes y te abres camino en el mundo del arte, a tu ritmo y de forma muy relajada.", similar: ["Unpacking"]},
+    {emoji: "🚓", title: "Beat Cop", platform: "PC & Mac", age: 16, code: "PGKJ5-C2CX2-H703X", genres: ["Aventura","Simulación","Drama"], tags: ["policia","pixel art","anos 80","brooklyn","narrativo","gestion","un jugador"], desc: "Eres un agente caído en desgracia que patrulla Brooklyn en los años 80. Pones multas, resuelves casos y decides a quién ayudar mientras intentas limpiar tu nombre, con estética pixel art y humor negro.", similar: ["Papers, Please"]},
+    {emoji: "🌌", title: "Genesis Noir", platform: "PC", age: 12, code: "30ZI0-XI030-PB2AQ", genres: ["Aventura narrativa","Puzles","Experiencia artística"], tags: ["noir","jazz","universo","big bang","surrealismo","arte","un jugador"], desc: "Aventura narrativa de estética noir que sucede durante el Big Bang. Un hombre intenta cambiar el destino de una cantante de jazz en un viaje surrealista por el origen del universo.", similar: ["Kentucky Route Zero", "Disco Elysium"]},
+    {emoji: "🏍️", title: "Laika: Aged Through Blood", platform: "PC", age: 16, code: "8NH72-V5V3A-3RFLT", genres: ["Metroidvania","Acción","Aventura"], tags: ["metroidvania","motocicleta","postapocaliptico","combate","exploracion","venganza","pixel art","un jugador"], desc: "Una guerrera coyote recorre un mundo postapocalíptico en motocicleta mientras busca venganza y lucha contra los invasores que destruyeron su hogar.", similar: ["Blasphemous", "Death's Door"]},
+    {emoji: "🔁", title: "Manifold Garden", platform: "PC & Mac", age: 3, code: "KVDBG-30X54-3EV9Z", genres: ["Puzles","Primera persona","Ciencia ficción"], tags: ["puzles","gravedad","bucles infinitos","arquitectura","minimalista","un jugador"], desc: "Un mundo que se repite infinitamente en todas direcciones, donde cambiar la gravedad de las paredes es la única forma de avanzar. Obra de un solo desarrollador, hipnótica y muy original.", similar: ["The Witness", "Antichamber"]},
+    {emoji: "🔫", title: "12 is Better Than 6", platform: "PC & Mac", age: 18, code: "39DGF-9J8IN-8J0I3", genres: ["Acción","Disparos","Neo-noir"], tags: ["shooter","vista cenital","violencia","mexico","dificultad","accion rapida","un jugador"], desc: "Shooter con vista cenital ambientado en el sur de Estados Unidos y México. Cada nivel se supera con ráfagas muy rápidas y mueres con un solo golpe, así que cada partida es un puzle de reflejos.", similar: ["Katana ZERO", "Hyper Light Drifter"]},
+    {emoji: "🤸", title: "Human: Fall Flat", platform: "PC & Mac", age: 3, code: "5PDHJ-2050Z-8R2QE", genres: ["Puzles","Físicas","Cooperativo"], tags: ["puzles","fisicas","cooperativo","comedia","torpeza","multijugador","un jugador"], desc: "Controlas a un muñeco de trapo torpísimo que debe resolver puzles físicos en sueños surrealistas, solo o con amigos. La torpeza del propio personaje es la gracia y el reto a la vez.", similar: ["World of Goo"]},
+    {emoji: "🐊", title: "Lil Gator Game", platform: "PC", age: 3, code: "HGIR0-249RG-L0C89", genres: ["Aventura","Exploración","Casual"], tags: ["cozy","exploracion","mundo abierto","amistad","relajante","imaginacion","un jugador"], desc: "Un pequeño caimán juega a ser un héroe y recorre una isla para animar a su hermana mayor a seguir jugando. Aventura de exploración tranquila, con escalada, planeo y mucha imaginación.", similar: ["A Short Hike"]},
+    {emoji: "🤖", title: "Nova Lands", platform: "PC", age: 7, code: "AALIB-ZTZLZ-FC50I", genres: ["Simulación","Gestión","Exploración"], tags: ["automatizacion","fabrica","base","construccion","isla","2d","un jugador"], desc: "Explora islas de un planeta nuevo, construye tu base y automatiza la producción con robots ayudantes. Mezcla exploración, combate opcional y construcción de cadenas de fabricación en 2D.", similar: ["APICO", "Moonlighter"]},
+    {emoji: "🛡️", title: "Asterix & Obelix Slap Them All! 2", platform: "PC", age: 7, code: "G8C5J-F0VW4-YPRPJ", genres: ["Acción","Lucha","Cooperativo"], tags: ["beat em up","asterix","comic","cooperativo","pixel art","humor","multijugador"], desc: "Beat em up de la aldea gala en el que Astérix y Obélix reparten tortas a los romanos y a otros enemigos. Combates rápidos con humor del cómic y modo cooperativo.", similar: ["Claws of Furry", "Guacamelee! Super Turbo Championship Edition"]},
+    {emoji: "🔥", title: "Wildfire", platform: "PC", age: 12, code: "ZT4JD-DAC76-JREKN", genres: ["Sigilo","Aventura","Acción"], tags: ["sigilo","fuego","elementos","sandbox","2d","exploracion","un jugador"], desc: "Juego de sigilo con elementos en el que prendes fuego, manipulas el entorno y te escondes para escapar de los enemigos. Cada situación se puede resolver de varias maneras.", similar: ["Cult of the Lamb", "Katana ZERO"]},
+    {emoji: "📄", title: "Paper Trail", platform: "PC", age: 3, code: "LWMKW-0F5YY-5HEXC", genres: ["Puzles","Aventura","Relajante"], tags: ["puzles","papel","plegar","cozy","relajante","arte","un jugador"], desc: "Paige sale de casa para ir a la universidad y descubre que el mundo se puede plegar como un papel. Aventura de puzles en la que doblas el entorno para abrir caminos y avanzar con calma.", similar: ["Tengami", "Unpacking"]},
+    {emoji: "🏞️", title: "Pan'orama", platform: "PC", age: 3, code: "8MW60-XIVLQ-WLEKX", genres: ["Puzles","Casual","Relajante"], tags: ["puzles","losetas","paisajes","cozy","relajante","construccion","un jugador"], desc: "Puzle relajante en el que construyes paisajes colocando losetas de distintos terrenos. Cada estructura tiene habilidades propias y puedes jugar a tu ritmo, con música tranquila y ambiente sereno.", similar: ["Manifold Garden", "Unpacking"]},
+    {emoji: "⏳", title: "Hell Clock", platform: "PC", age: 16, code: "HZ2A3-GM4HE-68X3G", genres: ["Roguelite","Acción","RPG"], tags: ["roguelite","arpg","infierno","botin","builds","tiempo","un jugador"], desc: "RPG de acción roguelite en el que desciendes al infierno contra el reloj. Mejoras a tu personaje con botín y habilidades, y cada intento te acerca más a la victoria.", similar: ["Hades", "Overlooting"]},
+    {emoji: "🚁", title: "Black Skylands", platform: "PC", age: 12, code: "QWBCC-H97MX-RDP6Y", genres: ["Aventura","Acción","Mundo abierto"], tags: ["mundo abierto","aereo","dirigible","steampunk","exploracion","disparos","un jugador"], desc: "Aventura de acción en un mundo de islas flotantes. Pilotas tu dirigible, exploras, combates contra piratas y mejoras tu nave en una historia con estética steampunk.", similar: ["Sable", "Subnautica"]},
+    {emoji: "🌗", title: "Shady Part of Me", platform: "PC", age: 7, code: "85R7G-A8ZZQ-I0V3X", genres: ["Puzles","Plataformas","Aventura"], tags: ["puzles","plataformas","sombras","pintado a mano","emocional","narrativo","un jugador"], desc: "Una niña y su sombra recorren un mundo pintado a mano para superar sus miedos. Alternas entre las dos, porque cada una puede hacer cosas que la otra no, y resuelves puzles de luz y sombra en una aventura emotiva.", similar: ["Gris", "Hue"]},
+    {emoji: "🔥", title: "The Last Campfire", platform: "PC", age: 7, code: "JARKR-F4YWP-4CRZI", genres: ["Aventura","Puzles","Narrativa"], tags: ["aventura","puzles","narrativo","atmosferico","emocional","esperanza","un jugador"], desc: "Ember, una pequeña criatura perdida en un mundo misterioso, busca el camino a casa y ayuda a otras almas atrapadas por la desesperanza. Aventura de puzles con historia emotiva y ambiente tranquilo.", similar: ["Gris", "Journey"]},
+    {emoji: "🩸", title: "Tormented Souls", platform: "PC", age: 18, code: "7TCLP-TAETF-E69ZP", genres: ["Terror de supervivencia","Aventura","Puzles"], tags: ["terror","survival horror","retro","camara fija","puzles","gore","atmosferico","un jugador"], desc: "Caroline Walker llega a una mansión convertida en hospital abandonado y debe escapar de criaturas macabras. Survival horror clásico con cámaras fijas, puzles, gestión de recursos y mucha tensión.", similar: ["Alisa", "Signalis"]},
+	{emoji: "🧠", title: "Semispheres", platform: "PC", age: 7, code: "XMWET-XDA2W-5JM8X", genres: ["Puzles","Aventura","Ciencia ficción"], tags: ["puzles","dos mundos","coordinacion","cerebro","minimalista","narrativo","un jugador"], desc: "Controlas a la vez dos esferas, cada una en su propio mundo, y debes coordinarlas para resolver puzles. Cada hemisferio tiene reglas distintas, y con ellos avanzas por una historia de ciencia ficción.", similar: ["Manifold Garden", "Hue"]},
+    {emoji: "🪝", title: "Remnants of Naezith", platform: "PC & Mac", age: 12, code: "NYPEY-J553T-45MB3", genres: ["Plataformas","Acción","Speedrun"], tags: ["plataformas","gancho","velocidad","speedrun","jefes","precision","dificultad","un jugador"], desc: "Plataformas de acción 2D muy rápido en el que te balanceas con un gancho para recorrer niveles y enfrentarte a jefes. Premia el movimiento fluido y la precisión, y está pensado para repetir niveles y mejorar tiempos.", similar: ["10 Second Ninja X", "Celeste"]},
+    //{emoji: "📦", title: "ORDER 13", platform: "PC", age: 16, code: "2WXBG-CZBDP-VKTH6", genres: ["Terror","Simulación","Supervivencia"], tags: ["terror","almacen","turno de noche","gato","supervivencia","sustos","un jugador"], desc: "Despiertas en un almacén oscuro y tu trabajo es recoger, empaquetar y enviar pedidos antes de que acabe el turno, mientras algo acecha en las sombras. Trabaja rápido, sobrevive cada noche y protege a tu gato, que es lo único que tienes.", similar: ["Tormented Souls"]},
+  ];
+
+  const grid = document.getElementById('grid');
+  const filtersEl = document.getElementById('filters');
+  document.getElementById('countLabel').textContent = GAMES.length;
+
+  const allGenres = [...new Set(GAMES.flatMap(g => g.genres))].sort();
+  let active = null;
+  let sortMode = 'default';
+
+  const sortDefaultBtn = document.getElementById('sortDefault');
+  const sortAZBtn = document.getElementById('sortAZ');
+  const sortAgeBtn = document.getElementById('sortAge');
+  sortDefaultBtn.onclick = () => { sortMode = 'default'; updateSortButtons(); renderGrid(); };
+  sortAZBtn.onclick = () => { sortMode = 'az'; updateSortButtons(); renderGrid(); };
+  sortAgeBtn.onclick = () => { sortMode = 'age'; updateSortButtons(); renderGrid(); };
+
+  function updateSortButtons(){
+    sortDefaultBtn.classList.toggle('active', sortMode === 'default');
+    sortAZBtn.classList.toggle('active', sortMode === 'az');
+    sortAgeBtn.classList.toggle('active', sortMode === 'age');
+  }
+
+  function renderFilters(){
+    filtersEl.innerHTML = '';
+    const allChip = document.createElement('button');
+    allChip.className = 'chip' + (active === null ? ' active' : '');
+    allChip.textContent = 'Todos';
+    allChip.onclick = () => { active = null; renderFilters(); renderGrid(); };
+    filtersEl.appendChild(allChip);
+
+    allGenres.forEach(genre => {
+      const chip = document.createElement('button');
+      chip.className = 'chip' + (active === genre ? ' active' : '');
+      chip.textContent = genre;
+      chip.onclick = () => { active = genre; renderFilters(); renderGrid(); };
+      filtersEl.appendChild(chip);
+    });
+  }
+
+  function renderGrid(){
+    let list = active ? GAMES.filter(g => g.genres.includes(active)) : [...GAMES];
+    if(sortMode === 'az'){
+      list = [...list].sort((a, b) => a.title.localeCompare(b.title, 'es'));
+    } else if(sortMode === 'age'){
+      list = [...list].sort((a, b) => a.age - b.age || a.title.localeCompare(b.title, 'es'));
+    }
+    grid.innerHTML = '';
+    if(list.length === 0){
+      grid.innerHTML = '<div class="empty">Ningún juego con ese género todavía.</div>';
+      return;
+    }
+    list.forEach(g => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="glyph">${g.emoji}</span>
+          <div class="badge-group">
+            <span class="age-badge">+${g.age}</span>
+            <span class="platform">${g.platform}</span>
+          </div>
+        </div>
+        <h2>${g.title}</h2>
+        <div class="genres">${g.genres.join(' · ')}</div>
+        <p class="desc">${g.desc}</p>
+        <div class="tags">${g.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        ${g.similar.length ? `<div class="similar">Parecido a <span>${g.similar.join(', ')}</span></div>` : ''}
+      `;
+      card.addEventListener('click', () => openModal(g));
+      grid.appendChild(card);
+    });
+  }
+
+  const overlay = document.getElementById('overlay');
+  const modalContent = document.getElementById('modalContent');
+
+  function openModal(g){
+    modalContent.innerHTML = `
+      <div class="modal-hero">
+        <button class="modal-close" id="modalClose" aria-label="Cerrar">✕</button>
+        <div class="modal-glyph">${g.emoji}</div>
+        <h2>${g.title}</h2>
+        <div class="modal-meta">
+          <span class="age-badge">+${g.age}</span>
+          <span class="platform">${g.platform}</span>
+          <span class="modal-genres">${g.genres.join(' · ')}</span>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="desc">${g.desc}</p>
+        <div>
+          <p class="modal-section-label">Código del juego</p>
+          <div class="modal-code-box">
+            <code class="${g.code ? 'masked' : 'empty'}" id="modalCode">${g.code ? g.code : 'Sin código añadido'}</code>
+            <div class="code-actions">
+              ${g.code ? '<button class="copy-btn" id="toggleCodeBtn">Mostrar</button>' : ''}
+              <button class="copy-btn" id="copyCodeBtn" ${g.code ? '' : 'disabled'}>Copiar</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="modal-section-label">Etiquetas</p>
+          <div class="tags">${g.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+        ${g.similar.length ? `
+        <div>
+          <p class="modal-section-label">Parecido a</p>
+          <div class="modal-similar-list">${g.similar.map(s => `<span>${s}</span>`).join('')}</div>
+        </div>` : ''}
+      </div>
+    `;
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    const copyBtn = document.getElementById('copyCodeBtn');
+    if(g.code){
+      const codeEl = document.getElementById('modalCode');
+      const toggleBtn = document.getElementById('toggleCodeBtn');
+      const toggleCode = () => {
+        const hidden = codeEl.classList.toggle('masked');
+        toggleBtn.textContent = hidden ? 'Mostrar' : 'Ocultar';
+      };
+      toggleBtn.addEventListener('click', toggleCode);
+      codeEl.addEventListener('click', () => { if(codeEl.classList.contains('masked')) toggleCode(); });
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(g.code).then(() => {
+          copyBtn.textContent = 'Copiado';
+          setTimeout(() => { copyBtn.textContent = 'Copiar'; }, 1500);
+        });
+      });
+    }
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(){
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  overlay.addEventListener('click', (e) => {
+    if(e.target === overlay) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape') closeModal();
+  });
+
+  renderFilters();
+  renderGrid();
+
+// ------Función de nieve------
+
+(function snow(){
+    const c = document.getElementById('snow');
+    const ctx = c.getContext('2d');
+    let w, h, tick = 0;
+    const flakes = [];
+    const piles = new Map();   // título del juego -> nieve acumulada sobre su panel
+    const MAX_PILE = 40;       // máximo de nieve que se acumula en cada panel
+    const LAND_CHANCE = 0.5;   // probabilidad de que un copo se pose al llegar a un panel
+    let tops = [];
+
+    function size(){ w = c.width = innerWidth; h = c.height = innerHeight; }
+    size();
+    addEventListener('resize', size);
+
+    function setPile(card, v){
+      card._snow = v;
+      card.style.setProperty('--snow', v);
+    }
+
+    // Localiza los paneles visibles y les añade su "montón" de nieve
+    function readCards(){
+      tops = [];
+      document.querySelectorAll('.card').forEach(card => {
+        const r = card.getBoundingClientRect();
+        if(r.bottom < 0 || r.top > h) return;
+        if(!card.querySelector('.snow-cap')){
+          const cap = document.createElement('span');
+          cap.className = 'snow-cap';
+          card.appendChild(cap);
+        }
+        const key = (card.querySelector('h2') || card).textContent.trim();
+        const v = piles.get(key) || 0;
+        if(card._snow !== v) setPile(card, v);
+        tops.push({card, key, l: r.left + 4, r: r.right - 4, y: r.top});
+      });
+    }
+
+    // Al pulsar un panel (se abre el modal), su nieve se derrite
+    document.addEventListener('click', e => {
+      const card = e.target.closest('.card');
+      if(!card) return;
+      const key = (card.querySelector('h2') || card).textContent.trim();
+      piles.delete(key);
+      setPile(card, 0);
+    });
+
+    for(let i = 0; i < 110; i++){
+      flakes.push({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: Math.random() * 2.2 + 0.8,
+        s: Math.random() * 0.7 + 0.3,
+        d: Math.random() * 6.28
+      });
+    }
+
+    (function frame(){
+      if(tick++ % 4 === 0) readCards();
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(236,228,211,0.75)';
+      flakes.forEach(f => {
+        const prev = f.y;
+        f.y += f.s;
+        f.d += 0.012;
+        f.x += Math.sin(f.d) * 0.4;
+
+        // ¿Ha llegado a la parte de arriba de un panel? Entonces se posa
+        for(const t of tops){
+          if(f.x > t.l && f.x < t.r && prev < t.y && f.y >= t.y){
+            if(Math.random() < LAND_CHANCE){
+              const n = Math.min(MAX_PILE, (piles.get(t.key) || 0) + 2);
+              piles.set(t.key, n);
+              setPile(t.card, n);
+              f.y = -5; f.x = Math.random() * w;
+            }
+            break;
+          }
+        }
+
+        if(f.y > h + 5){ f.y = -5; f.x = Math.random() * w; }
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, 6.283);
+        ctx.fill();
+      });
+      requestAnimationFrame(frame);
+    })();
+  })();
+
+</script>
+
+</body>
+</html>

@@ -437,27 +437,134 @@
   }
   .copy-btn:disabled:hover{background:transparent; color:var(--parchment-dim);}
 
-/*------------------ snow effect -----------------*/
-
-  #snow{
-    position:fixed; inset:0;
-    width:100%; height:100%;
-    pointer-events:none;  /* no bloquea los clics */
-    z-index:50;
+  /* ---------- Navidad ---------- */
+  #snow{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:50;}
+  .sleigh{
+    position:fixed; top:16vh; left:0; z-index:60;
+    font-size:clamp(34px, 6vw, 60px);
+    white-space:nowrap; pointer-events:none; display:none;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,0.45));
+  }
+  .sleigh.fly{display:block; animation:sleighFly 5.5s cubic-bezier(.4,.1,.5,1) forwards;}
+  @keyframes sleighFly{
+    0%{transform:translate(100vw,0) rotate(-3deg);}
+    50%{transform:translate(35vw,-24px) rotate(2deg);}
+    100%{transform:translate(-110%,6px) rotate(-3deg);}
+  }
+  .drop-gift{
+    position:fixed; z-index:59; font-size:26px; pointer-events:none;
+    animation:dropGift 1.6s ease-in forwards;
+  }
+  @keyframes dropGift{
+    0%{transform:translateY(0) rotate(0); opacity:1;}
+    100%{transform:translateY(45vh) rotate(160deg); opacity:0;}
+  }
+  .santa-note{
+    background:linear-gradient(100deg, rgba(176,58,58,0.20), rgba(226,162,92,0.10));
+    border-color:rgba(226,120,100,0.42);
+    animation:noteIn .6s ease backwards;
+  }
+  @keyframes noteIn{from{opacity:0; transform:translateY(-8px);}}
+  .count-line b.bump{display:inline-block; animation:bump .5s ease 2;}
+  @keyframes bump{50%{transform:scale(1.5); color:#fff3dc;}}
+  .gift-tag{
+    font-family:'Space Mono', monospace; font-size:10.5px; font-weight:700;
+    color:var(--pine); background:var(--ember);
+    border-radius:6px; padding:3px 7px; white-space:nowrap;
+  }
+  .card.gift{
+    border-color:rgba(226,162,92,0.55);
+    box-shadow:0 0 26px -8px rgba(226,162,92,0.4);
+  }
+  .card.gift-in{animation:giftIn .9s cubic-bezier(.2,.9,.3,1.2) backwards;}
+  @keyframes giftIn{
+    0%{opacity:0; transform:translateY(-40px) scale(.9) rotate(-2deg);}
+    100%{opacity:1; transform:none;}
+  }
+  .santa-replay{
+    position:fixed; right:18px; bottom:18px; z-index:70;
+    width:46px; height:46px; border-radius:50%;
+    border:1px solid rgba(226,162,92,0.45);
+    background:var(--pine-2); font-size:22px; cursor:pointer;
+    box-shadow:0 8px 20px -6px rgba(0,0,0,0.6);
+    transition:transform .15s, border-color .15s;
+  }
+  .santa-replay:hover{transform:scale(1.08); border-color:var(--ember);}
+  @media (prefers-reduced-motion: reduce){
+    .sleigh, .drop-gift{display:none;}
+    .card.gift-in, .santa-note, .count-line b.bump{animation:none;}
   }
 
+  /* ---------- Navidad: extras ---------- */
+  .lights{position:absolute; top:0; left:0; right:0; height:34px; display:flex; justify-content:space-around; pointer-events:none;}
+  .lights::before{content:""; position:absolute; left:0; right:0; top:0; height:2px; background:rgba(236,228,211,0.18);}
+  .lights i{
+    position:relative; display:block; width:9px; height:13px; margin-top:2px;
+    border-radius:50% 50% 50% 50% / 40% 40% 60% 60%;
+    background:var(--c); box-shadow:0 0 12px 3px var(--c);
+    animation:twinkle 2.4s ease-in-out infinite; animation-delay:var(--d);
+  }
+  .lights i:nth-child(even){margin-top:9px;}
+  @keyframes twinkle{0%,100%{opacity:1;} 50%{opacity:.25;}}
+  .tree{
+    position:absolute; right:6vw; top:70px;
+    font-size:clamp(44px, 7vw, 88px); line-height:1;
+    transform-origin:50% 100%;
+    animation:sway 4s ease-in-out infinite;
+    filter:drop-shadow(0 8px 18px rgba(0,0,0,0.4));
+  }
+  @keyframes sway{0%,100%{transform:rotate(-3deg);} 50%{transform:rotate(3deg);}}
+  @media (max-width:760px){.tree{display:none;}}
+  .gift-tag{position:relative; overflow:hidden;}
+  .gift-tag::after{
+    content:""; position:absolute; top:0; left:-60%; width:40%; height:100%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,0.65), transparent);
+    animation:shine 3s ease-in-out infinite;
+  }
+  @keyframes shine{0%,60%{left:-60%;} 100%{left:130%;}}
+  .card.gift .glyph{display:inline-block;}
+  .card.gift:hover .glyph{animation:wiggle .6s ease;}
+  @keyframes wiggle{0%,100%{transform:rotate(0);} 25%{transform:rotate(-14deg) scale(1.15);} 75%{transform:rotate(12deg) scale(1.15);}}
+  @media (prefers-reduced-motion: reduce){
+    .lights i, .tree, .gift-tag::after, .card.gift:hover .glyph{animation:none;}
+  }
 
+  /* ---------- Nieve acumulada sobre los paneles ---------- */
+  .card{position:relative;}
+  .snow-cap{
+    position:absolute; left:-2px; right:-2px; bottom:calc(100% - 3px);
+    height:calc(var(--snow, 0) * 0.34px);
+    background:linear-gradient(#ffffff, #dbe6f6);
+    border-radius:50% 50% 0 0 / 100% 100% 0 0;
+    box-shadow:0 0 10px rgba(255,255,255,0.3);
+    pointer-events:none;
+    transition:height .6s ease;
+  }
+  .snow-cap::before, .snow-cap::after{
+    content:""; position:absolute; bottom:0;
+    background:#f4f8ff;
+    border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  }
+  .snow-cap::before{left:8%; width:26%; height:130%;}
+  .snow-cap::after{right:10%; width:32%; height:115%;}
 </style>
 </head>
 <body>
 
 <header>
   <span class="ember-glow"></span>
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <div class="tree" aria-hidden="true">🎄</div>
   <p class="eyebrow">colección personal</p>
   <h1>Historias pequeñas,<br><em>luces</em> en la niebla.</h1>
   <p class="sub">Una biblioteca de juegos narrativos, atmosféricos y de exploración — de los que se juegan despacio, junto a una hoguera o en mitad de un bosque desconocido.</p>
   <div class="count-line">Juegos en la colección: <b id="countLabel">15</b></div>
 </header>
+
+<div class="announce santa-note hidden" id="santaNote">
+  <span class="announce-text">🎅 ¡Papá Noel ha pasado por aquí y te ha dejado <b><span class="n">5</span> regalos</b> nuevos por ser una buena streamer! 🎁</span>
+  <button class="announce-close" id="santaClose" aria-label="Cerrar mensaje">✕</button>
+</div>
 
 <div class="announce" id="announce">
   <span class="announce-text">📢 He mejorado la seguridad de los <b>códigos</b>. He añadido la <b> edad recomendada </b> de los juegos.</span>
@@ -484,6 +591,8 @@
 <footer>index.html · estructura pensada para añadir más juegos al array GAMES</footer>
 
 <canvas id="snow" aria-hidden="true"></canvas>
+<div class="sleigh" id="sleigh" aria-hidden="true">🦌🦌🛷🎅</div>
+<button class="santa-replay" id="santaReplay" title="Repetir la visita de Papá Noel" aria-label="Repetir la visita de Papá Noel">🎅</button>
 
 <script>
   // ---- Añade más juegos aquí, siguiendo la misma estructura ----
@@ -641,9 +750,10 @@
   const filtersEl = document.getElementById('filters');
   document.getElementById('countLabel').textContent = GAMES.length;
 
-  const allGenres = [...new Set(GAMES.flatMap(g => g.genres))].sort();
+  let allGenres = [...new Set(GAMES.flatMap(g => g.genres))].sort();
   let active = null;
   let sortMode = 'default';
+  let freshGifts = false;
 
   const sortDefaultBtn = document.getElementById('sortDefault');
   const sortAZBtn = document.getElementById('sortAZ');
@@ -687,13 +797,15 @@
       grid.innerHTML = '<div class="empty">Ningún juego con ese género todavía.</div>';
       return;
     }
-    list.forEach(g => {
+    list.forEach((g, i) => {
       const card = document.createElement('div');
-      card.className = 'card';
+      card.className = 'card' + (g.gift ? ' gift' : '') + (g.gift && freshGifts ? ' gift-in' : '');
+      card.style.animationDelay = (i * 0.12) + 's';
       card.innerHTML = `
         <div class="card-top">
           <span class="glyph">${g.emoji}</span>
           <div class="badge-group">
+            ${g.gift ? '<span class="gift-tag">🎁 Regalo</span>' : ''}
             ${g.age ? `<span class="age-badge">+${g.age}</span>` : ''}
             <span class="platform">${g.platform}</span>
           </div>
@@ -783,46 +895,213 @@
   renderFilters();
   renderGrid();
 
-(function snow(){
-  // Respeta a quien tiene activada la opción de reducir animaciones
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  /* ---------- Visita de Papá Noel (ejemplo de prueba) ---------- */
+  // Estos juegos son de ejemplo: cambia título, descripción y código por los reales.
+  const GIFT_GAMES = [
+    {emoji:"🐭",title:"Ghost of a Tale",platform:"PC",code:"7DVTG-03XCW-FM7GA",genres:["Aventura","Sigilo","Exploración"],tags:["raton","fantasia","sigilo","medieval","aventura","un jugador"],desc:"Controlas a Tilo, un pequeño ratón juglar que debe escapar de una prisión y explorar un mundo medieval lleno de secretos y peligros.",similar:["Stray","A Plague Tale"]},
+    {emoji:"🐱",title:"Cat Quest",platform:"PC / Mac",code:"IA8K6-AM9N3-PMR9F",genres:["RPG","Aventura","Acción"],tags:["gatos","fantasia","rol","combate","exploracion","humor"],desc:"Una aventura de rol protagonizada por un gato guerrero que recorre un mundo fantástico para rescatar a su hermana.",similar:["Cat Quest II","Nobody Saves the World"]},
+    {emoji:"🪴",title:"Urban Jungle",platform:"PC",code:"EK9NR-2KQZH-98AKM",genres:["Simulación","Casual","Decoración"],tags:["plantas","decoracion","relajante","cozy","hogar","un jugador"],desc:"Transforma pequeños espacios urbanos en auténticos oasis verdes colocando plantas y decorando tu hogar.",similar:["Unpacking","House Flipper"]},
+    {emoji:"🏰",title:"Cataclismo",platform:"PC",code:"HN45G-4EY0D-MEDFA",genres:["Estrategia","Construcción","Defensa"],tags:["estrategia","construccion","defensa","fantasia","supervivencia","un jugador"],desc:"Construye fortalezas pieza a pieza y protege a la humanidad de hordas de criaturas en un mundo de fantasía oscura.",similar:["They Are Billions","The Riftbreaker"]},
+    {emoji:"⚔️",title:"ScourgeBringer",platform:"PC / Mac",code:"75W5Y-3XXNB-LXHYD",genres:["Acción","Roguelite","Plataformas"],tags:["roguelite","accion","combate","pixel art","dificil","un jugador"],desc:"Un frenético roguelite de plataformas protagonizado por Kyhra, una guerrera que lucha contra máquinas misteriosas.",similar:["Dead Cells","Celeste"]},
+    {emoji:"🦋",title:"Silence",platform:"PC / Mac",code:"C6LAC-G5EIQ-T9AFI",genres:["Aventura","Puzles","Point & Click"],tags:["fantasia","aventura","puzles","emocional","narrativo","exploracion","un jugador"],desc:"Una aventura narrativa en un mundo fantástico entre la vida y la muerte. Noah y su hermana Renie deberán sobrevivir en Silence.",similar:["Lost in Play","Tengami","The Whispered World"]}
+];
 
-  const c = document.getElementById('snow');
-  const ctx = c.getContext('2d');
-  let w, h;
-  const flakes = [];
+  const baseCount = GAMES.length;
+  const countEl = document.getElementById('countLabel');
+  const santaNote = document.getElementById('santaNote');
+  const sleigh = document.getElementById('sleigh');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let santaTimers = [];
 
-  function size(){ w = c.width = innerWidth; h = c.height = innerHeight; }
-  size();
-  addEventListener('resize', size);
-
-  for(let i = 0; i < 80; i++){        // 80 = cantidad de copos
-    flakes.push({
-      x: Math.random() * innerWidth,
-      y: Math.random() * innerHeight,
-      r: Math.random() * 2.2 + 0.8,   // tamaño
-      s: Math.random() * 0.7 + 0.3,   // velocidad de caída
-      d: Math.random() * 6.28         // fase del vaivén
-    });
+  function refreshLibrary(){
+    allGenres = [...new Set(GAMES.flatMap(g => g.genres))].sort();
+    if(active && !allGenres.includes(active)) active = null;
+    renderFilters();
+    renderGrid();
   }
 
-  (function frame(){
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(236,228,211,0.75)';  // color de los copos
-    flakes.forEach(f => {
-      f.y += f.s;
-      f.d += 0.012;
-      f.x += Math.sin(f.d) * 0.4;     // balanceo lateral
-      if(f.y > h + 5){ f.y = -5; f.x = Math.random() * w; }
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, 6.283);
-      ctx.fill();
-    });
-    requestAnimationFrame(frame);
-  })();
-  
-})();
+  function animateCount(from, to, ms){
+    if(reduceMotion){ countEl.textContent = to; return; }
+    const t0 = performance.now();
+    (function tick(now){
+      const p = Math.min((now - t0) / ms, 1);
+      countEl.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+      if(p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
 
+  function dropGift(){
+    const r = sleigh.getBoundingClientRect();
+    const el = document.createElement('span');
+    el.className = 'drop-gift';
+    el.textContent = '🎁';
+    el.style.left = (r.left + r.width * 0.5) + 'px';
+    el.style.top = (r.bottom - 8) + 'px';
+    el.addEventListener('animationend', () => el.remove());
+    document.body.appendChild(el);
+  }
+
+  function burst(){
+    if(reduceMotion) return;
+    const colors = ['#e2a25c','#c0504d','#4c9a6a','#ece4d3','#d3b3c2'];
+    for(let i = 0; i < 46; i++){
+      const p = document.createElement('span');
+      p.style.cssText = `position:fixed;z-index:61;pointer-events:none;left:50%;top:30vh;width:8px;height:12px;border-radius:2px;background:${colors[i % colors.length]};`;
+      document.body.appendChild(p);
+      const dx = (Math.random() - 0.5) * innerWidth * 0.8;
+      const up = -(80 + Math.random() * 180);
+      const fall = innerHeight * 0.5 + Math.random() * 200;
+      p.animate([
+        {transform:'translate(0,0) rotate(0deg)', opacity:1},
+        {transform:`translate(${dx * 0.6}px,${up}px) rotate(${Math.random() * 360}deg)`, opacity:1, offset:0.35},
+        {transform:`translate(${dx}px,${fall}px) rotate(${Math.random() * 720}deg)`, opacity:0}
+      ], {duration: 1800 + Math.random() * 900, easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish = () => p.remove();
+    }
+  }
+
+  function sparkle(){
+    const r = sleigh.getBoundingClientRect();
+    const s = document.createElement('span');
+    s.textContent = '✨';
+    s.style.cssText = `position:fixed;z-index:59;pointer-events:none;font-size:${12 + Math.random() * 12}px;left:${r.right - 10}px;top:${r.top + 10 + Math.random() * r.height * 0.7}px;`;
+    document.body.appendChild(s);
+    s.animate([
+      {opacity:1, transform:'translate(0,0) scale(1)'},
+      {opacity:0, transform:`translate(${30 + Math.random() * 40}px,${(Math.random() - 0.5) * 30}px) scale(0.3)`}
+    ], {duration: 900}).onfinish = () => s.remove();
+  }
+
+  function deliverGifts(){
+    GAMES.unshift(...GIFT_GAMES.map(g => ({...g, gift: true})));
+    freshGifts = true;
+    refreshLibrary();
+    freshGifts = false;
+    santaNote.querySelector('.n').textContent = GIFT_GAMES.length;
+    santaNote.classList.remove('hidden');
+    countEl.classList.remove('bump'); void countEl.offsetWidth; countEl.classList.add('bump');
+    animateCount(baseCount, GAMES.length, 1800);
+    burst();
+  }
+
+  function santaVisit(){
+    santaTimers.forEach(clearTimeout); santaTimers = [];
+    for(let i = GAMES.length - 1; i >= 0; i--) if(GAMES[i].gift) GAMES.splice(i, 1);
+    santaNote.classList.add('hidden');
+    countEl.textContent = baseCount;
+    refreshLibrary();
+    if(reduceMotion){ deliverGifts(); return; }
+    sleigh.classList.remove('fly'); void sleigh.offsetWidth; sleigh.classList.add('fly');
+    for(let t = 700; t < 4200; t += 500) santaTimers.push(setTimeout(dropGift, t));
+    for(let t = 300; t < 5200; t += 150) santaTimers.push(setTimeout(sparkle, t));
+    santaTimers.push(setTimeout(deliverGifts, 3000));
+  }
+
+  sleigh.addEventListener('animationend', () => sleigh.classList.remove('fly'));
+  document.getElementById('santaClose').addEventListener('click', () => santaNote.classList.add('hidden'));
+  document.getElementById('santaReplay').addEventListener('click', santaVisit);
+
+  // Nieve suave de fondo
+  (function snow(){
+    const c = document.getElementById('snow');
+    const ctx = c.getContext('2d');
+    let w, h, tick = 0;
+    const flakes = [];
+    const piles = new Map();   // título del juego -> nieve acumulada sobre su panel
+    const MAX_PILE = 40;       // máximo de nieve que se acumula en cada panel
+    const LAND_CHANCE = 0.5;   // probabilidad de que un copo se pose al llegar a un panel
+    let tops = [];
+
+    function size(){ w = c.width = innerWidth; h = c.height = innerHeight; }
+    size();
+    addEventListener('resize', size);
+
+    function setPile(card, v){
+      card._snow = v;
+      card.style.setProperty('--snow', v);
+    }
+
+    // Localiza los paneles visibles y les añade su "montón" de nieve
+    function readCards(){
+      tops = [];
+      document.querySelectorAll('.card').forEach(card => {
+        const r = card.getBoundingClientRect();
+        if(r.bottom < 0 || r.top > h) return;
+        if(!card.querySelector('.snow-cap')){
+          const cap = document.createElement('span');
+          cap.className = 'snow-cap';
+          card.appendChild(cap);
+        }
+        const key = (card.querySelector('h2') || card).textContent.trim();
+        const v = piles.get(key) || 0;
+        if(card._snow !== v) setPile(card, v);
+        tops.push({card, key, l: r.left + 4, r: r.right - 4, y: r.top});
+      });
+    }
+
+    // Al pulsar un panel (se abre el modal), su nieve se derrite
+    document.addEventListener('click', e => {
+      const card = e.target.closest('.card');
+      if(!card) return;
+      const key = (card.querySelector('h2') || card).textContent.trim();
+      piles.delete(key);
+      setPile(card, 0);
+    });
+
+    for(let i = 0; i < 110; i++){
+      flakes.push({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: Math.random() * 2.2 + 0.8,
+        s: Math.random() * 0.7 + 0.3,
+        d: Math.random() * 6.28
+      });
+    }
+
+    (function frame(){
+      if(tick++ % 4 === 0) readCards();
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(236,228,211,0.75)';
+      flakes.forEach(f => {
+        const prev = f.y;
+        f.y += f.s;
+        f.d += 0.012;
+        f.x += Math.sin(f.d) * 0.4;
+
+        // ¿Ha llegado a la parte de arriba de un panel? Entonces se posa
+        for(const t of tops){
+          if(f.x > t.l && f.x < t.r && prev < t.y && f.y >= t.y){
+            if(Math.random() < LAND_CHANCE){
+              const n = Math.min(MAX_PILE, (piles.get(t.key) || 0) + 2);
+              piles.set(t.key, n);
+              setPile(t.card, n);
+              f.y = -5; f.x = Math.random() * w;
+            }
+            break;
+          }
+        }
+
+        if(f.y > h + 5){ f.y = -5; f.x = Math.random() * w; }
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, 6.283);
+        ctx.fill();
+      });
+      requestAnimationFrame(frame);
+    })();
+  })();
+
+  // Guirnalda de luces
+  (function lights(){
+    const box = document.getElementById('lights');
+    const cols = ['#e2a25c','#c0504d','#4c9a6a','#d3b3c2'];
+    for(let i = 0; i < 26; i++){
+      const b = document.createElement('i');
+      b.style.setProperty('--c', cols[i % cols.length]);
+      b.style.setProperty('--d', (i * 0.27 % 2.4) + 's');
+      box.appendChild(b);
+    }
+  })();
+
+  setTimeout(santaVisit, 800);
 </script>
 
 </body>
